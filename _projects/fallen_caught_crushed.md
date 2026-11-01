@@ -11,6 +11,8 @@ medium_en: "web page, news crawler, AI classifier, subscription notification sys
 links:
   - label: "web (fallen-caught-crushed.work)"
     url: "https://fallen-caught-crushed.work/"
+  - label: "글: 「이 죽음을 확인했습니다」, 일다 (2026.10)"
+    url: "https://www.ildaro.com/10575"
 # CV 항목 (cv: exhibition|performance|dance|workshop|research|false)
 cv: exhibition
 period: "2026.09"
