@@ -1,0 +1,42 @@
+---
+layout: default
+---
+{%- comment -%}
+  글 한 편. 스타일은 front matter의 text_style (serif | sans | plain)로 고르며 기본은 serif.
+  로컬 미리보기(127.0.0.1)에서는 오른쪽 아래 스위처로 세 스타일을 바로 비교할 수 있다.
+{%- endcomment -%}
+<main class="container text-page">
+  <article class="text" data-style="{{ page.text_style | default: 'serif' }}" id="text">
+    <header class="text-head">
+      <h1>{{ page.title }}</h1>
+      {% if page.subtitle %}<p class="text-subtitle">{{ page.subtitle }}</p>{% endif %}
+      {% if page.title_en %}<p class="title-en">{{ page.title_en }}</p>{% endif %}
+      <p class="meta">
+        {%- if page.date %}<span>{{ page.date | date: '%Y.%m.%d' }}</span>{% endif -%}
+        {%- if page.status %}<span class="type">{{ page.status }}</span>{% endif -%}
+      </p>
+    </header>
+    <div class="text-body">
+      {{ content }}
+    </div>
+  </article>
+  <nav class="project-back"><a href="{{ '/texts/' | relative_url }}">← texts</a></nav>
+</main>
+<div class="style-switch" id="style-switch" hidden>
+  <button data-s="serif">명조 · 들여쓰기 · 양쪽</button>
+  <button data-s="sans">고딕 · 문단 띄움 · 왼쪽</button>
+  <button data-s="plain">고딕 · 들여쓰기 · 넓게</button>
+</div>
+<script>
+  (function () {
+    if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) return; // 방문자에게는 보이지 않음
+    var art = document.getElementById('text'), box = document.getElementById('style-switch');
+    box.hidden = false;
+    function set(s) {
+      art.dataset.style = s;
+      box.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.s === s); });
+    }
+    box.addEventListener('click', function (e) { if (e.target.dataset.s) set(e.target.dataset.s); });
+    set(art.dataset.style);
+  })();
+</script>

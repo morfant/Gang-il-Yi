@@ -15,6 +15,9 @@ collections:
   projects:
     output: true
     permalink: /projects/:name/
+  texts:
+    output: true
+    permalink: /texts/:name/
 
 defaults:
   - scope:
@@ -22,6 +25,11 @@ defaults:
       type: projects
     values:
       layout: project
+  - scope:
+      path: ""
+      type: texts
+    values:
+      layout: text
 
 plugins:
   - jekyll-seo-tag

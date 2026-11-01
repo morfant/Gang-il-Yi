@@ -427,3 +427,86 @@ body:not(.connected) .admin-tab .btn.primary { opacity: 0.6; }
 .lightbox .lb-count { position: absolute; bottom: 1rem; left: 50%; transform: translateX(-50%); color: var(--fg-dim); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 body.lb-open { overflow: hidden; }
 @media (max-width: 640px) { .lightbox { padding: 2.5rem 0.5rem; } .lightbox .lb-prev, .lightbox .lb-next { display: none; } }
+
+/* ─── texts (글) ───────────────────────────────────────────────── */
+
+.text-index { max-width: 720px; padding-top: 3rem; }
+.text-list { list-style: none; padding: 0; margin: 1.5rem 0 0; border-top: 1px solid var(--line); }
+.text-list li a { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--line); }
+.text-list .t-title { font-size: 1.15rem; font-weight: 600; }
+.text-list .t-en { grid-row: 2; color: var(--fg-dim); font-size: 0.9rem; }
+.text-list .t-date { grid-row: 1 / span 2; grid-column: 2; align-self: center; color: var(--fg-dim); font-size: 0.85rem; }
+
+.text-page { padding-top: 3rem; }
+.text {
+  --measure: 54em;
+  max-width: var(--measure);
+  margin: 0 auto;
+  word-break: keep-all;          /* 한국어: 어절 단위 줄바꿈 */
+  overflow-wrap: anywhere;
+  font-size: 1.0625rem;
+  line-height: 1.9;
+}
+.text-head { margin-bottom: 3rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+.text-head h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.2rem); line-height: 1.35; font-weight: 600; }
+.text-subtitle { margin: 0.6rem 0 0; color: var(--fg-dim); }
+.text-head .title-en { margin: 0.2rem 0 0; color: var(--fg-dim); font-size: 0.9rem; }
+.text-head .meta { margin: 1rem 0 0; color: var(--fg-dim); font-size: 0.85rem; }
+.text-head .meta span + span::before { content: " · "; }
+
+.text-body h2, .text-body h3 { font-size: 1.05rem; font-weight: 600; margin: 3rem 0 1rem; line-height: 1.5; }
+.text-body h2 { color: var(--fg-dim); }
+.text-body p { margin: 0 0 1.2em; }
+.text-body p:has(> u:only-child) { margin-top: 2.2em; }   /* 밑줄 친 소제목 줄 */
+.text-body u { text-decoration-thickness: 1px; text-underline-offset: 0.3em; }
+.text-body a { color: var(--accent); }
+.text-body sup a { font-size: 0.75em; padding: 0 0.1em; }
+
+/* 각주 */
+.text-body .footnotes { margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); font-size: 0.85rem; line-height: 1.7; color: var(--fg-dim); }
+.text-body .footnotes ol { padding-left: 1.4em; }
+.text-body .footnotes p { margin: 0 0 0.7em; text-indent: 0 !important; text-align: left !important; }
+.text-body .footnotes a.reversefootnote { font-size: 0; margin-left: 0.4em; text-decoration: none; }   /* kramdown의 ↩ 대신 ↑ (본문으로 돌아가기) */
+.text-body .footnotes a.reversefootnote::after { content: "↑"; font-size: 0.85rem; font-family: var(--font); color: var(--fg-dim); }
+.text-body .footnotes a.reversefootnote:hover::after { color: var(--accent); }
+
+/* 스타일 A — 명조 · 첫 줄 들여쓰기 · 양쪽 정렬 (책 같은 조판) */
+.text[data-style="serif"] .text-body,
+.text[data-style="serif"] .text-head h1 { font-family: "Noto Serif KR", "AppleMyungjo", serif; }
+.text[data-style="serif"] .text-body p { margin: 0; text-indent: 1em; text-align: justify; }
+.text[data-style="serif"] .text-body h2 + p,
+.text[data-style="serif"] .text-body h3 + p,
+.text[data-style="serif"] .text-body p:has(> u:only-child),
+.text[data-style="serif"] .text-body p:has(> u:only-child) + p { text-indent: 0; }
+.text[data-style="serif"] .text-body p:has(> u:only-child) { margin: 2.2em 0 0.6em; }
+
+/* 스타일 B — 고딕 · 문단 사이 띄움 · 왼쪽 정렬 (웹 기본형) */
+.text[data-style="sans"] .text-body p { text-align: left; text-indent: 0; }
+
+/* 스타일 C — 고딕 · 들여쓰기 · 넓은 줄 간격, 조금 좁은 폭 */
+.text[data-style="plain"] { --measure: 32em; line-height: 2.05; }
+.text[data-style="plain"] .text-body p { margin: 0; text-indent: 1em; }
+.text[data-style="plain"] .text-body p:has(> u:only-child) { margin: 2.2em 0 0.6em; text-indent: 0; }
+.text[data-style="plain"] .text-body h3 + p,
+.text[data-style="plain"] .text-body p:has(> u:only-child) + p { text-indent: 0; }
+
+@media (max-width: 600px) {
+  .text { font-size: 1rem; }
+  .text[data-style="serif"] .text-body p { text-align: left; }  /* 좁은 화면에서 양쪽 정렬은 글자 사이가 벌어짐 */
+}
+
+/* 로컬 미리보기 전용 스타일 비교 스위처 */
+.style-switch { position: fixed; right: 1rem; bottom: 1rem; z-index: 20; display: flex; flex-direction: column; gap: 0.3rem; }
+.style-switch button { font: inherit; font-size: 0.8rem; padding: 0.4rem 0.7rem; background: var(--bg-soft); color: var(--fg-dim); border: 1px solid var(--line); border-radius: 4px; cursor: pointer; text-align: left; }
+.style-switch button.on { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+@media print {
+  .style-switch, .text-page .project-back, .text-body .footnotes a.reversefootnote { display: none; }
+  .text-page { padding-top: 0; }
+  .text { max-width: none; font-size: 10.5pt; line-height: 1.85; }
+  .text-body .footnotes { font-size: 8.5pt; }
+}
+
+/* 한 페이지에 여러 작업이 있을 때 (예: acc_soundlab_2026) */
+.project-body h2.work-head { margin: 3rem 0 0.3rem; font-size: 1.3rem; }
+.project-body .work-caption { color: var(--fg-dim); font-size: 0.9rem; margin-top: 0; }
+.project-body img.poster { max-width: 420px; margin: 2rem auto; }

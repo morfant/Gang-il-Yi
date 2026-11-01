@@ -14,7 +14,7 @@ body_class: graph-page
 </main>
 
 <script>
-window.GRAPH_DATA = { works: [], typeLabels: { installation: "설치", performance: "퍼포먼스", sound: "사운드", workshop: "워크숍", research: "리서치" } };
+window.GRAPH_DATA = { works: [], typeLabels: { installation: "설치", performance: "퍼포먼스", sound: "사운드", workshop: "워크숍", research: "리서치", web: "웹" } };
 {% for p in site.projects %}{% unless p.draft_stub %}{% if p.type %}
 window.GRAPH_DATA.works.push({ id: {{ p.url | jsonify }}, title: {{ p.title | jsonify }}, title_en: {{ p.title_en | default: "" | jsonify }}, year: {{ p.year | default: 0 }}, type: {{ p.type | jsonify }}, tags: {{ p.tags | default: empty_array | jsonify }}, featured: {% if p.featured %}true{% else %}false{% endif %}, media: {{ p.media | size | default: 0 }}, cover: {{ p.cover | default: "" | jsonify }} });
 {% endif %}{% endunless %}{% endfor %}

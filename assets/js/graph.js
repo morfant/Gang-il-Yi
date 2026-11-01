@@ -6,7 +6,7 @@
   const el = document.getElementById('graph');
   const tip = document.getElementById('graph-tip');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const TYPE_COLOR = { installation: '#64ffb4', performance: '#ffb464', sound: '#64c8ff', workshop: '#e08cff', research: '#ff7a9a' };
+  const TYPE_COLOR = { installation: '#64ffb4', performance: '#ffb464', sound: '#64c8ff', workshop: '#e08cff', research: '#ff7a9a', web: '#f5e663' };
   const TAG_COLOR = '#8a8a94', LINE = '#2a2a30';
 
   // ── 노드/링크 구성 ──────────────────────────────────────────────

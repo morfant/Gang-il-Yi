@@ -1,0 +1,20 @@
+---
+layout: default
+title: texts
+permalink: /texts/
+---
+<main class="container text-index">
+  <h2 class="section-label">texts</h2>
+  <ul class="text-list">
+    {% assign texts = site.texts | sort: 'date' | reverse %}
+    {% for t in texts %}
+    <li>
+      <a href="{{ t.url | relative_url }}">
+        <span class="t-title">{{ t.title }}</span>
+        {% if t.title_en %}<span class="t-en">{{ t.title_en }}</span>{% endif %}
+        <span class="t-date">{{ t.date | date: '%Y' }}{% if t.status %} · {{ t.status }}{% endif %}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</main>
