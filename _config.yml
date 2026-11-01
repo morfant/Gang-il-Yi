@@ -15,9 +15,9 @@ collections:
   projects:
     output: true
     permalink: /projects/:name/
-  texts:
+  writing:
     output: true
-    permalink: /texts/:name/
+    permalink: /writing/:name/
 
 defaults:
   - scope:
@@ -27,7 +27,7 @@ defaults:
       layout: project
   - scope:
       path: ""
-      type: texts
+      type: writing
     values:
       layout: text
 

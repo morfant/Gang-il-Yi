@@ -1,12 +1,13 @@
 ---
 layout: default
-title: texts
-permalink: /texts/
+title: writing
+permalink: /writing/
+redirect_from: /texts/
 ---
 <main class="container text-index">
-  <h2 class="section-label">texts</h2>
+  <h2 class="section-label">writing</h2>
   <ul class="text-list">
-    {% assign texts = site.texts | sort: 'date' | reverse %}
+    {% assign texts = site.writing | sort: 'date' | reverse %}
     {% for t in texts %}
     <li>
       <a href="{{ t.url | relative_url }}">
