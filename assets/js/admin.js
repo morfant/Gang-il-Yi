@@ -388,4 +388,136 @@
     } catch (e) { pubLog.textContent = '도우미 서버에 연결할 수 없습니다: ' + e.message; pubLog.className = 'preview err'; }
     b.textContent = '사이트에 올리기'; refreshStatus();
   });
+  // ── 글 (공개: _writing/ · 비공개: _writing/private/ = 별도 비공개 저장소) ──────
+  const wf = $('#tab-writing');
+  const WKEYS = ['title', 'title_en', 'subtitle', 'date', 'status', 'text_style'];
+  const PRIV = '_writing/private', PUB = '_writing';
+  const wDir = priv => priv ? PRIV : PUB;
+  const isPriv = () => wf.vis.value === 'private';
+  let wediting = null; // { slug, priv, data }
+  function parseWriting(text) {
+    const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/); if (!m) throw new Error('front matter(---)를 찾을 수 없습니다.');
+    const scalars = {}, extra = [];
+    for (const raw of m[1].split(/\r?\n/)) {
+      const k = /^\S/.test(raw) && raw.match(/^([\w-]+):\s*(.*)$/);
+      if (k && WKEYS.includes(k[1])) scalars[k[1]] = unq(k[2]); else extra.push(raw);
+    }
+    return { scalars, extra, body: m[2].replace(/^\n+/, '') };
+  }
+  function serializeWriting(d) {
+    const s = d.scalars, fm = [`title: ${q(s.title)}`];
+    if (s.title_en) fm.push(`title_en: ${q(s.title_en)}`);
+    fm.push(`date: ${s.date}`);
+    if (s.subtitle) fm.push(`subtitle: ${q(s.subtitle)}`);
+    if (s.status) fm.push(`status: ${s.status}`);
+    if (s.text_style && s.text_style !== 'serif') fm.push(`text_style: ${s.text_style}`);
+    const extra = d.extra.filter(l => l.trim() !== ''); fm.push(...extra);
+    return `---\n${fm.join('\n')}\n---\n${d.body.replace(/^\n+/, '').replace(/\s+$/, '')}\n`;
+  }
+  const today = () => { const t = new Date(); return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`; };
+  wf.date.value = today();
+  wf.title_en.addEventListener('input', () => { if (!wf.slug.dataset.manual && !wediting) wf.slug.value = slugify(wf.title_en.value); });
+  wf.slug.addEventListener('input', () => { wf.slug.dataset.manual = wf.slug.value ? '1' : ''; });
+
+  function updateVisNote() {
+    const priv = isPriv(), note = $('#vis-note'), img = $('#img-note');
+    let t = priv ? '저장 위치: _writing/private/ (사이트 저장소에는 올라가지 않음). 쓴 뒤 아래 "비공개 글 동기화"로 비공개 저장소에 올려 두세요.'
+                 : '저장 위치: _writing/ — "사이트에 올리기"를 하면 누구나 볼 수 있는 공개 글이 됩니다.';
+    if (wediting && !wediting.priv && priv) t += ' ⚠ 이미 공개로 올린 글이면 이전 내용이 GitHub 기록에 남아 있습니다.';
+    if (wediting && wediting.priv && !priv) t += ' 비공개 저장소의 파일은 사이트 폴더로 옮겨지고, 비공개 저장소에서는 삭제됩니다.';
+    note.textContent = t; note.className = priv ? 'dim' : 'dim vis-private-note';
+    img.textContent = priv ? '이미지는 _writing/private/img/ 에 저장됩니다 (비공개 저장소). 나중에 공개로 전환할 글이면 이미지는 직접 img/ 로 옮겨야 합니다.' : '⚠ 이미지는 공개 사이트 폴더 img/ 에 저장되어 사이트에 올리면 공개됩니다.';
+  }
+  $$('input[name=vis]', wf).forEach(r => r.addEventListener('change', updateVisNote)); updateVisNote();
+
+  function setWEdit(on) {
+    $('#btn-wnew').hidden = !on; wf.slug.readOnly = on;
+    if (!on) { wediting = null; wf.reset(); wf.date.value = today(); wf.slug.dataset.manual = ''; $('#wedit-status').textContent = ''; $('#writing-preview').hidden = true; $('#writing-open').hidden = true; updateVisNote(); }
+  }
+  $('#btn-wnew').addEventListener('click', () => setWEdit(false));
+  wf.load.addEventListener('change', async () => {
+    const slug = wf.load.value; if (!slug) return;
+    const priv = !!wf.load.selectedOptions[0].dataset.private, st = $('#wedit-status');
+    try {
+      need();
+      const d = parseWriting(await readText(wDir(priv), slug + '.md'));
+      setWEdit(true); wediting = { slug, priv, data: d }; wf.load.value = slug;
+      for (const k of WKEYS) if (wf[k]) wf[k].value = d.scalars[k] || '';
+      wf.date.value = (d.scalars.date || today()).slice(0, 10);
+      wf.text_style.value = d.scalars.text_style || 'serif';
+      wf.slug.value = slug; wf.slug.dataset.manual = '1';
+      wf.vis.value = priv ? 'private' : 'public';
+      wf.body.value = d.body;
+      st.textContent = `편집 중: ${wDir(priv)}/${slug}.md` + (d.extra.length ? ` (기타 항목 ${d.extra.length}줄은 그대로 유지)` : ''); st.className = 'ok';
+      updateVisNote();
+    } catch (err) { st.textContent = '오류: ' + err.message; st.className = 'err'; }
+  });
+
+  function collectWriting() {
+    const v = n => wf[n].value.trim(), slug = v('slug'), priv = isPriv();
+    if (!slug) throw new Error('파일 이름(slug)을 입력하세요. 영어 제목이 없으면 직접 영문으로 적어 주세요.');
+    const d = wediting ? wediting.data : { scalars: {}, extra: [], body: '' };
+    for (const k of WKEYS) d.scalars[k] = k === 'text_style' ? wf.text_style.value : v(k);
+    if (!d.scalars.date) throw new Error('날짜를 입력하세요.');
+    let body = wf.body.value;
+    const imgDir = priv ? PRIV + '/img' : 'img', urlBase = priv ? '/' : '/img/'; // 비공개 폴더의 이미지는 Jekyll 이 사이트 루트(/파일명)로 내보냄
+    const files = []; let n = 0;
+    for (const m of body.matchAll(new RegExp(`${slug}_(\\d+)\\.`, 'g'))) n = Math.max(n, +m[1] + 1);
+    const added = [...wf.images.files].map(f => { const name = `${slug}_${n++}${ext(f)}`; files.push({ name, file: f }); return `![](${urlBase}${name})`; });
+    if (added.length) body = (body.replace(/\s+$/, '') + '\n\n' + added.join('\n\n')).trim();
+    d.body = body;
+    return { slug, priv, md: serializeWriting(d), files, imgDir, d };
+  }
+  $('#btn-wpreview').addEventListener('click', () => {
+    try { const pre = $('#writing-preview'); pre.textContent = collectWriting().md; pre.hidden = false; }
+    catch (e) { $('#writing-status').textContent = e.message; $('#writing-status').className = 'err'; }
+  });
+  wf.addEventListener('submit', async e => {
+    e.preventDefault(); const st = $('#writing-status');
+    try {
+      need();
+      const { slug, priv, md, files, imgDir, d } = collectWriting(), fname = slug + '.md';
+      if (priv) { try { await dir(PRIV); } catch { throw new Error('_writing/private 폴더가 없습니다. 먼저 터미널에서 git clone git@github.com:morfant/gangilyi-writing.git _writing/private 를 실행하세요.'); } }
+      const moving = !!wediting && wediting.priv !== priv;
+      if (!wediting) {
+        if (await exists(PUB, fname) || await exists(PRIV, fname)) throw new Error(`같은 이름의 글(${fname})이 이미 있습니다. 다른 파일 이름을 쓰거나 위에서 불러와 편집하세요.`);
+      } else if (moving && await exists(wDir(priv), fname) && !confirm(`${wDir(priv)}/${fname} 가 이미 있습니다. 덮어쓸까요?`)) return;
+      st.textContent = '저장 중…'; st.className = 'dim';
+      if (files.length) {
+        const parent = await dir(priv ? PRIV : '');
+        await parent.getDirectoryHandle('img', { create: true });
+        for (const f of files) { if (await exists(imgDir, f.name) && !confirm(`${imgDir}/${f.name} 가 이미 있습니다. 덮어쓸까요?`)) return; await writeBlob(imgDir, f.name, f.file); }
+      }
+      await writeText(wDir(priv), fname, md);
+      if (moving) await (await dir(wDir(wediting.priv))).removeEntry(fname); // 옛 위치에서 삭제 = 공개↔비공개 전환
+      wediting = { slug, priv, data: parseWriting(md) };
+      wf.slug.readOnly = true; $('#btn-wnew').hidden = false;
+      st.textContent = `저장됨: ${wDir(priv)}/${fname}` + (moving ? ' (옛 위치에서 이동)' : '') + (files.length ? ` + 이미지 ${files.length}개` : '') + (priv ? '. 아래 "비공개 글 동기화"로 올려 두세요.' : '. 사이트에 올리려면 맨 아래 "사이트에 올리기".');
+      st.className = 'ok'; wf.images.value = ''; wf.body.value = wediting.data.body;
+      const o = $('#writing-open'); o.href = `/writing/${slug.replace(/_/g, '-')}/`; o.hidden = false;
+      updateVisNote();
+    } catch (err) { st.textContent = '오류: ' + err.message; st.className = 'err'; }
+  });
+  if ('Translator' in self) addTranslateButton(wf.title, wf.title_en);
+
+  // 비공개 글 동기화 (도우미 → _writing/private 안에서 git add/commit/pull --rebase/push)
+  const psReady = $('#psync-ready'), psFallback = $('#psync-fallback'), psChanges = $('#psync-changes'), psLog = $('#psync-log');
+  async function refreshPrivate() {
+    try {
+      const r = await fetch(HELPER + '/private-status', { cache: 'no-store' }); if (!r.ok) throw 0;
+      const j = await r.json();
+      psReady.hidden = false; psFallback.hidden = true;
+      psChanges.textContent = !j.repo ? '_writing/private 에 git 저장소가 없습니다 (git clone git@github.com:morfant/gangilyi-writing.git _writing/private).' : j.changes.length ? `동기화할 변경 ${j.changes.length}개: ${j.changes.join(' · ')}` : '변경 사항 없음 (비공개 저장소와 같음).';
+      $('#btn-psync').disabled = !j.repo;
+    } catch { psReady.hidden = true; psFallback.hidden = false; }
+  }
+  refreshPrivate(); setInterval(refreshPrivate, 5000);
+  $('#btn-psync').addEventListener('click', async () => {
+    const b = $('#btn-psync'); b.disabled = true; psLog.hidden = false; psLog.textContent = '동기화 중…'; psLog.className = 'preview';
+    try {
+      const r = await fetch(HELPER + '/private-sync', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: $('#psync-message').value }) });
+      psLog.textContent = await r.text(); psLog.className = 'preview ' + (r.ok ? 'ok' : 'err'); if (r.ok) $('#psync-message').value = '';
+    } catch (e) { psLog.textContent = '도우미 서버에 연결할 수 없습니다: ' + e.message; psLog.className = 'preview err'; }
+    b.disabled = false; refreshPrivate();
+  });
 })();

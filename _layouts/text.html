@@ -14,6 +14,7 @@ layout: default
       <p class="meta">
         {%- if page.date %}<span>{{ page.date | date: '%Y.%m.%d' }}</span>{% endif -%}
         {%- if page.status %}<span class="type">{{ page.status }}</span>{% endif -%}
+        {%- if page.path contains '_writing/private/' %}<span class="badge-private">비공개 · 이 컴퓨터에서만 보임</span>{% endif -%}
       </p>
     </header>
     <div class="text-body">

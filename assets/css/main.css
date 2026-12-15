@@ -510,3 +510,8 @@ body.lb-open { overflow: hidden; }
 .project-body h2.work-head { margin: 3rem 0 0.3rem; font-size: 1.3rem; }
 .project-body .work-caption { color: var(--fg-dim); font-size: 0.9rem; margin-top: 0; }
 .project-body img.poster { max-width: 420px; margin: 2rem auto; }
+
+/* 비공개 글 배지 (로컬 미리보기에서만 나타남 — 비공개 글은 배포되지 않음) */
+.badge-private { display: inline-block; padding: 0 0.45em; border: 1px solid #e0a040; color: #e0a040; border-radius: 3px; font-size: 0.72rem; font-weight: 500; letter-spacing: 0; vertical-align: middle; }
+.text-head .meta .badge-private { font-size: 0.78rem; }
+.admin .vis-private-note { color: #e0a040; }

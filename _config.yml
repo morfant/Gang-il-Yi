@@ -54,4 +54,7 @@ exclude:
   - README.md
   - CLAUDE.md
   - 사이트-관리-가이드.md
+  - 디자인-개편-계획.md
+  - 디자인컨셉참고
   - _admin_helper.py
+  - _writing/private/README.md   # 비공개 글 저장소의 안내 파일 (로컬에만 있음)
