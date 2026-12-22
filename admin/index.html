@@ -14,6 +14,18 @@ noindex: true
   <span id="connect-status" class="dim">Gang-il-Yi 폴더(안에 _projects, img 가 있는 폴더)를 선택하세요. 크롬에서만 동작합니다.</span>
 </section>
 
+<section class="admin-connect gh-only" id="gh-connect" hidden>
+  <b>GitHub로 글쓰기</b>
+  <span class="dim">휴대폰처럼 사이트 폴더가 없는 기기에서 씁니다. GitHub에 바로 저장됩니다.</span>
+  <input id="gh-token" type="password" placeholder="GitHub 토큰 (github_pat_…)" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <button type="button" class="btn small" id="btn-gh-save">연결</button>
+  <button type="button" class="btn small" id="btn-gh-forget" hidden>이 기기에서 토큰 지우기</button>
+  <span id="gh-status" class="dim"></span>
+  <details class="dim"><summary>토큰 만드는 법</summary>
+    GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token. Repository access는 <b>Only select repositories</b>에서 <code>Gang-il-Yi</code>, <code>gangilyi-writing</code> 두 개만, Permissions는 <b>Contents: Read and write</b> 하나만 고릅니다. 토큰은 이 브라우저에만 저장됩니다. 기기를 잃어버리면 같은 화면에서 토큰을 삭제(Revoke)하세요.</details>
+</section>
+<p class="dim" id="gh-switch"><button type="button" class="btn small" id="btn-gh-mode">GitHub로 글쓰기 (폴더 없이)</button></p>
+
 <nav class="admin-tabs">
   <button data-tab="project" class="on">프로젝트 추가 / 편집</button>
   <button data-tab="writing">글</button>
@@ -112,11 +124,8 @@ noindex: true
     <button type="button" class="btn small" id="btn-wnew" hidden>＋ 새 글로 전환</button>
     <span id="wedit-status" class="dim"></span>
   </div>
-  <div class="radio-row">
-    <b>공개 여부</b>
-    <label class="check"><input type="radio" name="vis" value="private" checked> 비공개 — 별도 비공개 저장소에만 저장, 사이트에 올라가지 않음</label>
-    <label class="check"><input type="radio" name="vis" value="public"> 공개 — 사이트에 올리면 gangilyi.xyz/writing/ 에 게시</label>
-  </div>
+  <input type="hidden" name="vis" value="private">
+  <p class="vis-state"><span id="vis-badge" class="badge-private">비공개</span></p>
   <p class="dim" id="vis-note"></p>
   <div class="grid2">
     <label>제목 (한국어) *<input name="title" required></label>
@@ -132,13 +141,17 @@ noindex: true
   <label>본문 (마크다운. 각주는 <code>[^1]</code>, 소제목은 <code>## </code>. 줄바꿈 한 번도 그대로 줄바꿈됩니다)<textarea name="body" rows="24"></textarea></label>
 
   <div class="actions">
+    <button type="button" class="btn" id="btn-wrender">미리보기</button>
     <button type="button" class="btn" id="btn-wpreview">파일 내용 보기</button>
-    <button type="submit" class="btn primary">저장</button>
+    <button type="submit" class="btn primary" id="btn-wsave">비공개로 저장</button>
+    <button type="button" class="btn" id="btn-wvis">공개하기</button>
     <span id="writing-status" class="dim"></span>
     <a id="writing-open" class="btn small" target="_blank" rel="noopener" hidden>저장된 글 새 창에서 보기 ↗</a>
   </div>
   <pre id="writing-preview" class="preview" hidden></pre>
+  <div id="writing-render" class="writing-render" hidden></div>
 
+  <div class="fs-only">
   <h2>비공개 글 동기화</h2>
   <p class="dim">비공개 글은 <code>_writing/private/</code> 안의 별도 비공개 저장소(<code>morfant/gangilyi-writing</code>)에 저장됩니다. 사이트 배포와는 별개이니 쓴 뒤 여기서 올려 두세요 — 다른 컴퓨터에서도 이어 쓸 수 있고 백업도 됩니다.</p>
   <div id="psync-ready" hidden>
@@ -150,6 +163,7 @@ noindex: true
     <pre id="psync-log" class="preview" hidden></pre>
   </div>
   <p id="psync-fallback" class="dim">도우미 서버가 꺼져 있습니다. <code>./preview.sh</code>로 켜거나, 터미널에서 <code>cd _writing/private &amp;&amp; git add -A &amp;&amp; git commit -m … &amp;&amp; git push</code>.</p>
+  </div>
 </form>
 
 <!-- ───────── CV 항목 ───────── -->

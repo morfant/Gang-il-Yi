@@ -514,4 +514,13 @@ body.lb-open { overflow: hidden; }
 /* 비공개 글 배지 (로컬 미리보기에서만 나타남 — 비공개 글은 배포되지 않음) */
 .badge-private { display: inline-block; padding: 0 0.45em; border: 1px solid #e0a040; color: #e0a040; border-radius: 3px; font-size: 0.72rem; font-weight: 500; letter-spacing: 0; vertical-align: middle; }
 .text-head .meta .badge-private { font-size: 0.78rem; }
-.admin .vis-private-note { color: #e0a040; }
+.badge-public { border-color: var(--accent); color: var(--accent); }
+.admin .vis-state { margin: 1.2rem 0 0; }
+
+/* 관리 페이지 GitHub 모드 (휴대폰): 글 탭만 표시 */
+.gh-mode #connect, .gh-mode #publish, .gh-mode .fs-only, .gh-mode .admin-tabs, .gh-mode .admin-intro { display: none; }
+.admin #gh-token { flex: 1 1 16rem; margin: 0; }
+.admin #gh-connect details { flex-basis: 100%; }
+.admin .writing-render { margin-top: 1.5rem; padding: 1.5rem 1rem; border: 1px solid var(--line); border-radius: 8px; }
+@media (max-width: 640px) { .admin input:not([type=checkbox]):not([type=radio]), .admin select, .admin textarea { font-size: 16px !important; } } /* iOS 확대 방지 */
+.admin .radio-row input[type=radio] { width: auto; flex: none; margin: 0; }

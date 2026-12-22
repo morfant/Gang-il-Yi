@@ -10,5 +10,6 @@ fi
 git add -A
 if git diff --cached --quiet; then echo "변경 사항이 없습니다."; exit 0; fi
 git commit -q -m "${1:-Update site}"
+git pull -q --rebase origin master   # 휴대폰에서 올린 글이 있으면 먼저 받아 합침
 git push -q origin master
 echo "→ 푸시 완료. 1~3분 뒤 https://gangilyi.xyz 에 반영됩니다."

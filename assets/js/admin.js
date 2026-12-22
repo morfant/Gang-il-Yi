@@ -53,7 +53,10 @@
   }
   const editParam = new URLSearchParams(location.search).get('edit');
   if (editParam) { window.__pendingEdit = editParam; $('#connect-status').textContent = `'${editParam}' 을(를) 불러오려면 폴더 연결이 필요합니다.`; }
-  connect(false);
+  // 폴더 접근이 안 되는 브라우저(휴대폰 등)는 GitHub 모드: 글 탭만 쓰고 GitHub API로 바로 커밋
+  const store = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const ghMode = !window.showDirectoryPicker || store('gy-gh-mode') === '1';
+  if (!ghMode) connect(false);
 
   // ── 파일 유틸 ─────────────────────────────────────────────────────
   async function dir(path) { let d = root; for (const p of path.split('/').filter(Boolean)) d = await d.getDirectoryHandle(p); return d; }
@@ -377,7 +380,7 @@
       if (last.state !== 'running' && last.output && Date.now() / 1000 - last.ts < 600) { pubLog.hidden = false; pubLog.textContent = last.output; pubLog.className = 'preview ' + (last.state === 'ok' ? 'ok' : 'err'); }
     } catch { pubReady.hidden = true; pubFallback.hidden = false; }
   }
-  refreshStatus(); setInterval(refreshStatus, 4000);
+  if (!ghMode) { refreshStatus(); setInterval(refreshStatus, 4000); }
   $('#btn-publish').addEventListener('click', async () => {
     const b = $('#btn-publish'); b.disabled = true; b.textContent = '올리는 중… (PDF 생성 포함, 30초쯤)';
     pubLog.hidden = false; pubLog.textContent = '';
@@ -394,6 +397,67 @@
   const PRIV = '_writing/private', PUB = '_writing';
   const wDir = priv => priv ? PRIV : PUB;
   const isPriv = () => wf.vis.value === 'private';
+
+  // 저장소 두 가지: 폴더(File System Access) / GitHub(Contents API)
+  const fsStore = {
+    async check(priv) { need(); if (priv) { try { await dir(PRIV); } catch { throw new Error('_writing/private 폴더가 없습니다. 먼저 터미널에서 git clone git@github.com:morfant/gangilyi-writing.git _writing/private 를 실행하세요.'); } } },
+    read: (priv, slug) => readText(wDir(priv), slug + '.md'),
+    exists: (priv, slug) => exists(wDir(priv), slug + '.md'),
+    write: (priv, slug, md) => writeText(wDir(priv), slug + '.md', md),
+    async remove(priv, slug) { await (await dir(wDir(priv))).removeEntry(slug + '.md'); }
+  };
+  const GH = { pub: { repo: 'morfant/Gang-il-Yi', branch: 'master', dir: '_writing' }, priv: { repo: 'morfant/gangilyi-writing', branch: 'main', dir: '' } };
+  const TOKEN = 'gy-gh-token';
+  const ghRepo = priv => priv ? GH.priv : GH.pub;
+  const ghPath = (priv, slug) => (ghRepo(priv).dir ? ghRepo(priv).dir + '/' : '') + slug + '.md';
+  const b64enc = t => { let b = ''; for (const c of new TextEncoder().encode(t)) b += String.fromCharCode(c); return btoa(b); };
+  const b64dec = t => new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '')), c => c.charCodeAt(0)));
+  async function gh(method, url, body) {
+    const token = store(TOKEN); if (!token) throw new Error('먼저 위에서 GitHub 토큰을 연결하세요.');
+    const r = await fetch('https://api.github.com' + url, { method, cache: 'no-store', headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' }, body: body ? JSON.stringify(body) : undefined });
+    if (r.status === 404 && method === 'GET') return null;
+    if (!r.ok) {
+      if (r.status === 401) throw new Error('토큰이 틀렸거나 만료됐습니다.');
+      if (r.status === 403 || r.status === 404) throw new Error('권한이 없습니다. 토큰의 저장소 선택과 Contents: Read and write 를 확인하세요.');
+      if (r.status === 409 || r.status === 422) throw new Error('다른 기기에서 먼저 고친 글입니다. 쓰던 본문을 복사해 두고, 글을 다시 불러온 뒤 붙여 넣으세요.');
+      throw new Error('GitHub 오류 ' + r.status);
+    }
+    return r.json();
+  }
+  const ghShas = {}; // 불러온 시점의 버전 — 저장할 때 같이 보내 다른 기기의 수정을 덮어쓰지 않게 함
+  const ghKey = (priv, slug) => ghRepo(priv).repo + ':' + slug;
+  const ghGet = (priv, path) => { const c = ghRepo(priv); return gh('GET', `/repos/${c.repo}/contents/${path}?ref=${c.branch}`); };
+  const ghStore = {
+    async check() { if (!store(TOKEN)) throw new Error('먼저 위에서 GitHub 토큰을 연결하세요.'); },
+    async read(priv, slug) {
+      const f = await ghGet(priv, ghPath(priv, slug)); if (!f) throw new Error('글을 찾을 수 없습니다.');
+      ghShas[ghKey(priv, slug)] = f.sha; return b64dec(f.content);
+    },
+    exists: async (priv, slug) => !!(await ghGet(priv, ghPath(priv, slug))),
+    async write(priv, slug, md) {
+      const c = ghRepo(priv), sha = ghShas[ghKey(priv, slug)];
+      const r = await gh('PUT', `/repos/${c.repo}/contents/${ghPath(priv, slug)}`, { message: `글: ${slug}`, content: b64enc(md), branch: c.branch, ...(sha ? { sha } : {}) });
+      ghShas[ghKey(priv, slug)] = r.content.sha;
+    },
+    async remove(priv, slug) {
+      const c = ghRepo(priv);
+      await gh('DELETE', `/repos/${c.repo}/contents/${ghPath(priv, slug)}`, { message: `글 이동: ${slug}`, sha: ghShas[ghKey(priv, slug)], branch: c.branch });
+      delete ghShas[ghKey(priv, slug)];
+    },
+    async list() {
+      const out = [];
+      for (const priv of [true, false]) {
+        const files = (await ghGet(priv, ghRepo(priv).dir) || []).filter(f => f.type === 'file' && /\.md$/.test(f.name) && f.name !== 'README.md');
+        out.push(...await Promise.all(files.map(async f => {
+          const slug = f.name.replace(/\.md$/, ''); let s = {};
+          try { s = parseWriting(b64dec((await ghGet(priv, ghPath(priv, slug))).content)).scalars; } catch (e) {}
+          return { slug, priv, title: s.title || slug, date: (s.date || '').slice(0, 10) };
+        })));
+      }
+      return out.sort((a, b) => b.date.localeCompare(a.date));
+    }
+  };
+  const ws = ghMode ? ghStore : fsStore;
   let wediting = null; // { slug, priv, data }
   function parseWriting(text) {
     const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/); if (!m) throw new Error('front matter(---)를 찾을 수 없습니다.');
@@ -419,28 +483,30 @@
   wf.title_en.addEventListener('input', () => { if (!wf.slug.dataset.manual && !wediting) wf.slug.value = slugify(wf.title_en.value); });
   wf.slug.addEventListener('input', () => { wf.slug.dataset.manual = wf.slug.value ? '1' : ''; });
 
+  // 저장은 지금 상태(새 글 = 비공개)를 유지하고, 공개/비공개 전환은 따로 있는 버튼으로만 함
   function updateVisNote() {
-    const priv = isPriv(), note = $('#vis-note'), img = $('#img-note');
-    let t = priv ? '저장 위치: _writing/private/ (사이트 저장소에는 올라가지 않음). 쓴 뒤 아래 "비공개 글 동기화"로 비공개 저장소에 올려 두세요.'
-                 : '저장 위치: _writing/ — "사이트에 올리기"를 하면 누구나 볼 수 있는 공개 글이 됩니다.';
-    if (wediting && !wediting.priv && priv) t += ' ⚠ 이미 공개로 올린 글이면 이전 내용이 GitHub 기록에 남아 있습니다.';
-    if (wediting && wediting.priv && !priv) t += ' 비공개 저장소의 파일은 사이트 폴더로 옮겨지고, 비공개 저장소에서는 삭제됩니다.';
-    note.textContent = t; note.className = priv ? 'dim' : 'dim vis-private-note';
-    img.textContent = priv ? '이미지는 _writing/private/img/ 에 저장됩니다 (비공개 저장소). 나중에 공개로 전환할 글이면 이미지는 직접 img/ 로 옮겨야 합니다.' : '⚠ 이미지는 공개 사이트 폴더 img/ 에 저장되어 사이트에 올리면 공개됩니다.';
+    const priv = isPriv(), badge = $('#vis-badge'), note = $('#vis-note');
+    badge.textContent = priv ? '비공개' : '공개'; badge.className = priv ? 'badge-private' : 'badge-private badge-public';
+    $('#btn-wsave').textContent = priv ? '비공개로 저장' : '공개 글 수정 저장';
+    $('#btn-wvis').textContent = priv ? '공개하기' : '비공개로 전환';
+    note.textContent = priv
+      ? (ghMode ? '나만 볼 수 있습니다. 비공개 저장소에 저장됩니다.' : '나만 볼 수 있습니다. 쓴 뒤 아래 "비공개 글 동기화"로 비공개 저장소에 올려 두세요.')
+      : (ghMode ? '공개된 글입니다. 저장하면 바로 gangilyi.xyz/writing/ 에 반영됩니다 (1~3분 뒤).' : '공개 글입니다. 저장한 뒤 "사이트에 올리기"를 해야 사이트에 반영됩니다.');
+    $('#img-note').textContent = priv ? '이미지는 _writing/private/img/ 에 저장됩니다 (비공개 저장소). 나중에 공개로 전환할 글이면 이미지는 직접 img/ 로 옮겨야 합니다.' : '⚠ 이미지는 공개 사이트 폴더 img/ 에 저장되어 사이트에 올리면 공개됩니다.';
   }
-  $$('input[name=vis]', wf).forEach(r => r.addEventListener('change', updateVisNote)); updateVisNote();
+  updateVisNote();
 
   function setWEdit(on) {
     $('#btn-wnew').hidden = !on; wf.slug.readOnly = on;
-    if (!on) { wediting = null; wf.reset(); wf.date.value = today(); wf.slug.dataset.manual = ''; $('#wedit-status').textContent = ''; $('#writing-preview').hidden = true; $('#writing-open').hidden = true; updateVisNote(); }
+    if (!on) { wediting = null; wf.reset(); wf.vis.value = 'private'; wf.date.value = today(); wf.slug.dataset.manual = ''; $('#wedit-status').textContent = ''; $('#writing-status').textContent = ''; $('#writing-preview').hidden = true; $('#writing-render').hidden = true; $('#writing-open').hidden = true; updateVisNote(); }
   }
   $('#btn-wnew').addEventListener('click', () => setWEdit(false));
   wf.load.addEventListener('change', async () => {
     const slug = wf.load.value; if (!slug) return;
     const priv = !!wf.load.selectedOptions[0].dataset.private, st = $('#wedit-status');
     try {
-      need();
-      const d = parseWriting(await readText(wDir(priv), slug + '.md'));
+      await ws.check(false);
+      const d = parseWriting(await ws.read(priv, slug));
       setWEdit(true); wediting = { slug, priv, data: d }; wf.load.value = slug;
       for (const k of WKEYS) if (wf[k]) wf[k].value = d.scalars[k] || '';
       wf.date.value = (d.scalars.date || today()).slice(0, 10);
@@ -472,33 +538,93 @@
     try { const pre = $('#writing-preview'); pre.textContent = collectWriting().md; pre.hidden = false; }
     catch (e) { $('#writing-status').textContent = e.message; $('#writing-status').className = 'err'; }
   });
-  wf.addEventListener('submit', async e => {
-    e.preventDefault(); const st = $('#writing-status');
+  async function saveWriting() { // 저장에 성공하면 true
+    const st = $('#writing-status'), btns = [$('#btn-wsave'), $('#btn-wvis')]; btns.forEach(b => { b.disabled = true; });
     try {
-      need();
-      const { slug, priv, md, files, imgDir, d } = collectWriting(), fname = slug + '.md';
-      if (priv) { try { await dir(PRIV); } catch { throw new Error('_writing/private 폴더가 없습니다. 먼저 터미널에서 git clone git@github.com:morfant/gangilyi-writing.git _writing/private 를 실행하세요.'); } }
+      const { slug, priv, md, files, imgDir } = collectWriting(), fname = slug + '.md';
+      await ws.check(priv);
       const moving = !!wediting && wediting.priv !== priv;
       if (!wediting) {
-        if (await exists(PUB, fname) || await exists(PRIV, fname)) throw new Error(`같은 이름의 글(${fname})이 이미 있습니다. 다른 파일 이름을 쓰거나 위에서 불러와 편집하세요.`);
-      } else if (moving && await exists(wDir(priv), fname) && !confirm(`${wDir(priv)}/${fname} 가 이미 있습니다. 덮어쓸까요?`)) return;
+        if (await ws.exists(false, slug) || await ws.exists(true, slug)) throw new Error(`같은 이름의 글(${fname})이 이미 있습니다. 다른 파일 이름을 쓰거나 위에서 불러와 편집하세요.`);
+      } else if (moving && await ws.exists(priv, slug)) throw new Error(`옮길 곳에 같은 이름의 글(${fname})이 이미 있습니다.`);
       st.textContent = '저장 중…'; st.className = 'dim';
       if (files.length) {
         const parent = await dir(priv ? PRIV : '');
         await parent.getDirectoryHandle('img', { create: true });
         for (const f of files) { if (await exists(imgDir, f.name) && !confirm(`${imgDir}/${f.name} 가 이미 있습니다. 덮어쓸까요?`)) return; await writeBlob(imgDir, f.name, f.file); }
       }
-      await writeText(wDir(priv), fname, md);
-      if (moving) await (await dir(wDir(wediting.priv))).removeEntry(fname); // 옛 위치에서 삭제 = 공개↔비공개 전환
+      await ws.write(priv, slug, md);
+      if (moving) await ws.remove(wediting.priv, slug); // 옛 위치에서 삭제 = 공개↔비공개 전환
       wediting = { slug, priv, data: parseWriting(md) };
       wf.slug.readOnly = true; $('#btn-wnew').hidden = false;
       st.textContent = `저장됨: ${wDir(priv)}/${fname}` + (moving ? ' (옛 위치에서 이동)' : '') + (files.length ? ` + 이미지 ${files.length}개` : '') + (priv ? '. 아래 "비공개 글 동기화"로 올려 두세요.' : '. 사이트에 올리려면 맨 아래 "사이트에 올리기".');
+      if (ghMode) st.textContent = (priv ? '비공개로 저장됨' : '공개로 저장됨. 1~3분 뒤 사이트에 나옵니다') + (moving ? ' (옛 위치에서 이동)' : '') + '.';
       st.className = 'ok'; wf.images.value = ''; wf.body.value = wediting.data.body;
-      const o = $('#writing-open'); o.href = `/writing/${slug.replace(/_/g, '-')}/`; o.hidden = false;
-      updateVisNote();
-    } catch (err) { st.textContent = '오류: ' + err.message; st.className = 'err'; }
+      const o = $('#writing-open'); o.href = `/writing/${slug.replace(/_/g, '-')}/`; o.hidden = ghMode && priv;
+      updateVisNote(); if (ghMode) ghRefreshList().catch(() => {});
+      return true;
+    } catch (err) { st.textContent = '오류: ' + err.message; st.className = 'err'; return false; }
+    finally { btns.forEach(b => { b.disabled = false; }); }
+  }
+  wf.addEventListener('submit', e => { e.preventDefault(); saveWriting(); });
+  $('#btn-wvis').addEventListener('click', async () => {
+    if (!wf.reportValidity()) return;
+    const priv = isPriv();
+    if (!confirm(priv ? (ghMode ? '이 글을 공개할까요? 바로 사이트에 게시됩니다.' : '이 글을 공개로 바꿀까요? "사이트에 올리기"를 하면 게시됩니다.')
+                      : '이 글을 비공개로 바꿀까요? 사이트에서는 내려가지만, 이미 올렸던 내용은 공개 저장소의 GitHub 기록에 남습니다.')) return;
+    wf.vis.value = priv ? 'public' : 'private';
+    if (!(await saveWriting())) { wf.vis.value = wediting ? (wediting.priv ? 'private' : 'public') : (priv ? 'private' : 'public'); updateVisNote(); }
   });
   if ('Translator' in self) addTranslateButton(wf.title, wf.title_en);
+
+  // 화면 안 미리보기 (marked 를 처음 누를 때만 불러옴 — 각주는 표시되지 않음)
+  let markedLib = null;
+  const loadMarked = () => markedLib || (markedLib = new Promise((res, rej) => { const el = document.createElement('script'); el.src = 'https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js'; el.integrity = 'sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi'; el.crossOrigin = 'anonymous'; el.onload = () => res(window.marked); el.onerror = () => { markedLib = null; rej(new Error('미리보기 도구를 불러오지 못했습니다.')); }; document.head.appendChild(el); }));
+  $('#btn-wrender').addEventListener('click', async () => {
+    const box = $('#writing-render'), st = $('#writing-status');
+    if (!box.hidden) { box.hidden = true; return; }
+    try {
+      const m = await loadMarked();
+      const art = document.createElement('article'); art.className = 'text'; art.dataset.style = wf.text_style.value;
+      const head = document.createElement('header'); head.className = 'text-head';
+      const h1 = document.createElement('h1'); h1.textContent = wf.title.value; head.appendChild(h1);
+      if (wf.subtitle.value) { const sub = document.createElement('p'); sub.className = 'text-subtitle'; sub.textContent = wf.subtitle.value; head.appendChild(sub); }
+      const body = document.createElement('div'); body.className = 'text-body'; body.innerHTML = m.parse(wf.body.value, { gfm: true, breaks: true });
+      art.append(head, body); box.replaceChildren(art); box.hidden = false;
+    } catch (e) { st.textContent = e.message; st.className = 'err'; }
+  });
+
+  // GitHub 모드 화면
+  async function ghRefreshList() {
+    const cur = wediting && { slug: wediting.slug, priv: wediting.priv };
+    const list = await ghStore.list();
+    wf.load.replaceChildren(new Option('— 선택 —', ''), ...list.map(w => { const o = new Option(`${w.priv ? '🔒 ' : ''}${w.date.replace(/-/g, '.')} · ${w.title}`, w.slug); o.dataset.private = w.priv ? '1' : ''; return o; }));
+    if (cur) { const o = [...wf.load.options].find(x => x.value === cur.slug && !!x.dataset.private === cur.priv); if (o) o.selected = true; }
+    return list.length;
+  }
+  async function ghConnect() {
+    const st = $('#gh-status'), has = !!store(TOKEN);
+    $('#btn-gh-forget').hidden = !has; $('#gh-token').hidden = has; $('#btn-gh-save').hidden = has;
+    if (!has) { st.textContent = ''; return; }
+    st.textContent = '연결 확인 중…'; st.className = 'dim';
+    try {
+      for (const c of [GH.pub, GH.priv]) if (!(await gh('GET', '/repos/' + c.repo))) throw new Error(`${c.repo} 저장소에 접근할 수 없습니다. 토큰의 저장소 선택을 확인하세요.`);
+      const n = await ghRefreshList(); st.textContent = `연결됨 · 글 ${n}편`; st.className = 'ok';
+    } catch (e) { st.textContent = '오류: ' + e.message; st.className = 'err'; }
+  }
+  if (ghMode) {
+    document.body.classList.add('gh-mode'); $('#gh-connect').hidden = false;
+    wf.images.closest('label').hidden = true; $('#img-note').hidden = true;
+    wf.load.replaceChildren(new Option('— 선택 —', ''));
+    $('.admin-tabs [data-tab=writing]').click();
+    ghConnect();
+  }
+  const ghSwitch = $('#btn-gh-mode');
+  if (!window.showDirectoryPicker) $('#gh-switch').hidden = true;
+  else if (ghMode) ghSwitch.textContent = '← 폴더 방식으로 돌아가기';
+  ghSwitch.addEventListener('click', () => { try { if (ghMode) localStorage.removeItem('gy-gh-mode'); else localStorage.setItem('gy-gh-mode', '1'); } catch (e) {} location.reload(); });
+  $('#btn-gh-save').addEventListener('click', () => { const t = $('#gh-token').value.trim(); if (!t) return; localStorage.setItem(TOKEN, t); $('#gh-token').value = ''; ghConnect(); });
+  $('#btn-gh-forget').addEventListener('click', () => { localStorage.removeItem(TOKEN); ghConnect(); });
 
   // 비공개 글 동기화 (도우미 → _writing/private 안에서 git add/commit/pull --rebase/push)
   const psReady = $('#psync-ready'), psFallback = $('#psync-fallback'), psChanges = $('#psync-changes'), psLog = $('#psync-log');
@@ -511,7 +637,7 @@
       $('#btn-psync').disabled = !j.repo;
     } catch { psReady.hidden = true; psFallback.hidden = false; }
   }
-  refreshPrivate(); setInterval(refreshPrivate, 5000);
+  if (!ghMode) { refreshPrivate(); setInterval(refreshPrivate, 5000); }
   $('#btn-psync').addEventListener('click', async () => {
     const b = $('#btn-psync'); b.disabled = true; psLog.hidden = false; psLog.textContent = '동기화 중…'; psLog.className = 'preview';
     try {
