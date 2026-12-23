@@ -519,9 +519,16 @@
     } catch (err) { st.textContent = '오류: ' + err.message; st.className = 'err'; }
   });
 
+  // 이름 자동 생성: 영어 제목 → 없으면 날짜(20261223). 이미 있으면 _2, _3 … (저장된 뒤에는 바뀌지 않음)
+  const autoBase = () => slugify(wf.title_en.value) || wf.date.value.replace(/-/g, '');
+  async function autoSlug() {
+    const base = autoBase(); let s = base, n = 2;
+    while (await ws.exists(false, s) || await ws.exists(true, s)) s = `${base}_${n++}`;
+    return s;
+  }
+
   function collectWriting() {
-    const v = n => wf[n].value.trim(), slug = v('slug'), priv = isPriv();
-    if (!slug) throw new Error('파일 이름(slug)을 입력하세요. 영어 제목이 없으면 직접 영문으로 적어 주세요.');
+    const v = n => wf[n].value.trim(), slug = v('slug') || autoBase(), priv = isPriv();
     const d = wediting ? wediting.data : { scalars: {}, extra: [], body: '' };
     for (const k of WKEYS) d.scalars[k] = k === 'text_style' ? wf.text_style.value : v(k);
     if (!d.scalars.date) throw new Error('날짜를 입력하세요.');
@@ -541,8 +548,9 @@
   async function saveWriting() { // 저장에 성공하면 true
     const st = $('#writing-status'), btns = [$('#btn-wsave'), $('#btn-wvis')]; btns.forEach(b => { b.disabled = true; });
     try {
+      await ws.check(isPriv());
+      if (!wediting && (!wf.slug.dataset.manual || !wf.slug.value.trim())) wf.slug.value = await autoSlug();
       const { slug, priv, md, files, imgDir } = collectWriting(), fname = slug + '.md';
-      await ws.check(priv);
       const moving = !!wediting && wediting.priv !== priv;
       if (!wediting) {
         if (await ws.exists(false, slug) || await ws.exists(true, slug)) throw new Error(`같은 이름의 글(${fname})이 이미 있습니다. 다른 파일 이름을 쓰거나 위에서 불러와 편집하세요.`);
