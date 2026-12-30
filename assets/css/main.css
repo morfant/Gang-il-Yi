@@ -120,8 +120,7 @@ img { max-width: 100%; height: auto; display: block; }
   .hero-inner { box-sizing: border-box; height: 100%; flex-flow: column; justify-content: flex-end; align-items: flex-start; padding-top: 0.9rem; padding-bottom: 1.3rem; }
   .hero-weather { order: -1; align-self: flex-end; margin-bottom: auto; font-size: 0.78rem; }
   .hero-weather > button { padding: 0.5rem 0 0.2rem 1.5rem; margin-top: -0.5rem; }
-  .hero-weather:not(.open) .hw-now, .hero-weather:not(.open) .hw-acts, .hero-weather:not(.open) .hw-foot { display: none; }
-  .hero-weather.sounding .hw-place { color: var(--accent); }   /* 접어 두어도 소리가 나는 중임을 알 수 있게 */
+  .hero-weather:not(.open) .hw-now, .hero-weather:not(.open) .hw-foot { display: none; }
   .hero-weather .hw-next { display: block; position: relative; width: 2.4rem; height: 2.4rem; margin: 0; border: 1px solid var(--fg-dim); border-radius: 50%; background: rgba(14, 15, 17, 0.6); color: var(--fg); }
   .hero-weather .hw-next::before { content: ""; position: absolute; inset: 0; margin: auto; width: 0.85rem; height: 0.75rem; background: currentColor; clip-path: polygon(0 0, 78% 45%, 78% 0, 100% 0, 100% 100%, 78% 100%, 78% 55%, 0 100%); }
 }
