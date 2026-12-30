@@ -364,6 +364,9 @@
   // ── 사이트에 올리기 (로컬 도우미 127.0.0.1:4001 → ./publish.sh) ──────
   const HELPER = 'http://127.0.0.1:4001';
   const pubReady = $('#publish-ready'), pubFallback = $('#publish-fallback'), pubChanges = $('#publish-changes'), pubLog = $('#publish-log');
+  if (!/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) {   // 도우미는 로컬 주소에서 온 요청만 받는다
+    pubFallback.innerHTML = $('#psync-fallback').innerHTML = '여기(gangilyi.xyz)에서는 이 버튼을 쓸 수 없습니다. 위의 <b>GitHub로 글쓰기</b>로 쓰거나, 이 컴퓨터의 <a href="http://127.0.0.1:4000/admin/">127.0.0.1:4000/admin/</a> 에서 올리세요. 폴더에 저장한 내용은 그대로 있습니다.';
+  }
   async function refreshStatus() {
     try {
       const r = await fetch(HELPER + '/status', { cache: 'no-store' }); if (!r.ok) throw 0;
