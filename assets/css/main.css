@@ -233,7 +233,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .card:hover .thumb-typo span { color: var(--accent); }
 
-.card:hover .card-thumb img { transform: scale(1.06); filter: saturate(1.1); }
+.card:hover .card-thumb img, .card.looking .card-thumb img { transform: scale(1.06); filter: saturate(1.1); }
 .card-thumb .slide { position: absolute; inset: 0; }
 
 .card-meta h3 { margin: 0.7rem 0 0; font-size: 1.02rem; font-weight: 600; line-height: 1.4; }
