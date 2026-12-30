@@ -64,7 +64,9 @@
       if (!reduceMotion) drawWaves();
     };
 
+    if (window.ResizeObserver) new ResizeObserver(function () { if (s.canvas) s.windowResized(); }).observe(container);   // 모바일에서 정보를 다 펼치면 높이가 늘어난다
     s.windowResized = function () {
+      if (s.width === container.offsetWidth && s.height === container.offsetHeight) return;
       s.resizeCanvas(container.offsetWidth, container.offsetHeight);
       if (reduceMotion) drawWaves();
     };
