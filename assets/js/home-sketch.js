@@ -92,24 +92,24 @@
 
   /* ── 다른 곳의 지금 날씨 ─────────────────────────────────────────
      〈또 다른 날씨〉에서 들은 곳들. 들어올 때마다 한 곳, 글자를 누르면 다른 곳.
-     곳을 더하거나 빼려면 이 목록만 고치면 된다: [이름, 영어 이름, 위도, 경도, 실시간 소리 주소(MP3, https)] */
+     곳을 더하거나 빼려면 이 목록만 고치면 된다: [이름, 영어 이름, 위도, 경도, 실시간 소리 주소(MP3, https), 마이크를 올린 사람(사운드맵에 적힌 그대로)] */
   var PLACES = [
-    ['후지산 기슭 야마나카 호수', 'Lake Yamanaka, Mt. Fuji', 35.4, 138.9, 'https://mp3s.nc.u-tokyo.ac.jp/Fuji_CyberForest.mp3'],
-    ['제주 거로 마을', 'Georo, Jeju', 33.5, 126.6, 'https://locus.creacast.com:9443/jeju_georo.mp3'],
+    ['후지산 기슭 야마나카 호수', 'Lake Yamanaka, Mt. Fuji', 35.4, 138.9, 'https://mp3s.nc.u-tokyo.ac.jp/Fuji_CyberForest.mp3', 'University of Tokyo Forests'],
+    ['제주 거로 마을', 'Georo, Jeju', 33.5, 126.6, 'https://locus.creacast.com:9443/jeju_georo.mp3', 'culture_space_yang'],
     ['교토 숲', 'Forest in Kyoto', 35.3, 135.7, 'https://locus.creacast.com:9443/kyoto_cyberforesthydro.mp3'],
-    ['오츠치 오토하마 해변', 'Otohama Beach, Otsuchi', 39.4, 141.9, 'https://mp3s.nc.u-tokyo.ac.jp/OTSUCHI_CyberForest.mp3'],
-    ['나가노 오타노모 숲', 'Otanomo Forest, Nagano', 36.7, 138.5, 'https://mp3s.nc.u-tokyo.ac.jp/OTANOMO_CyberForest.mp3'],
-    ['캘리포니아 재스퍼리지', 'Jasper Ridge, California', 37.4, -122.2, 'https://locus.creacast.com:9443/jasper_ridge_birdcast.mp3'],
-    ['뉴욕주 에이크라', 'Acra, New York', 42.3, -74.1, 'https://locus.creacast.com:9443/acra_wave_farm.mp3'],
-    ['런던 스테이브힐', 'Stave Hill, London', 51.5, 0.0, 'https://locus.creacast.com:9443/london_stave_hill.mp3'],
-    ['암스테르담 운하', 'Canal in Amsterdam', 52.4, 4.9, 'https://locus.creacast.com:9443/amsterdam_hydrophile_1.mp3'],
-    ['오르틀러 빙하', 'Ortler Glacier', 46.5, 10.6, 'https://locus.creacast.com:9443/ortler_end_der_welt_ferner.mp3'],
+    ['오츠치 오토하마 해변', 'Otohama Beach, Otsuchi', 39.4, 141.9, 'https://mp3s.nc.u-tokyo.ac.jp/OTSUCHI_CyberForest.mp3', 'grant'],
+    ['나가노 오타노모 숲', 'Otanomo Forest, Nagano', 36.7, 138.5, 'https://mp3s.nc.u-tokyo.ac.jp/OTANOMO_CyberForest.mp3', 'Shinsyu University Institute of Nature Education'],
+    ['캘리포니아 재스퍼리지', 'Jasper Ridge, California', 37.4, -122.2, 'https://locus.creacast.com:9443/jasper_ridge_birdcast.mp3', 'Trevor Hebert'],
+    ['뉴욕주 에이크라', 'Acra, New York', 42.3, -74.1, 'https://locus.creacast.com:9443/acra_wave_farm.mp3', 'grant'],
+    ['런던 스테이브힐', 'Stave Hill, London', 51.5, 0.0, 'https://locus.creacast.com:9443/london_stave_hill.mp3', 'soundcamp'],
+    ['암스테르담 운하', 'Canal in Amsterdam', 52.4, 4.9, 'https://locus.creacast.com:9443/amsterdam_hydrophile_1.mp3', 'lia mazzari'],
+    ['오르틀러 빙하', 'Ortler Glacier', 46.5, 10.6, 'https://locus.creacast.com:9443/ortler_end_der_welt_ferner.mp3', 'lia'],
     ['넵 재야생화 숲', 'Knepp Wildland, Sussex', 51.0, -0.4, 'https://locus.creacast.com:9443/knepp_air.mp3'],
     ['발트해 코오스 섬', 'Koos Island, Baltic Sea', 54.2, 13.4, 'https://radio.aporee.org:8443/koosmic'],
-    ['케랄라 코치', 'Kochi, Kerala', 10.1, 76.4, 'https://locus.creacast.com:9443/stream_083.mp3'],
-    ['크레타 하니아의 개울', 'Stream in Chania, Crete', 35.5, 24.1, 'https://locus.creacast.com:9443/chania_stream.mp3'],
-    ['프리울 섬', 'Frioul Islands, Marseille', 43.3, 5.3, 'https://locus.creacast.com:9443/marseille_frioul.mp3'],
-    ['빈 프라터슈테른', 'Praterstern, Vienna', 48.2, 16.4, 'https://locus.creacast.com:9443/flucc_wien.mp3']
+    ['케랄라 코치', 'Kochi, Kerala', 10.1, 76.4, 'https://locus.creacast.com:9443/stream_083.mp3', 'grant'],
+    ['크레타 하니아의 개울', 'Stream in Chania, Crete', 35.5, 24.1, 'https://locus.creacast.com:9443/chania_stream.mp3', 'Maria Papadomanolaki'],
+    ['프리울 섬', 'Frioul Islands, Marseille', 43.3, 5.3, 'https://locus.creacast.com:9443/marseille_frioul.mp3', 'locus_Sonus'],
+    ['빈 프라터슈테른', 'Praterstern, Vienna', 48.2, 16.4, 'https://locus.creacast.com:9443/flucc_wien.mp3', 'grant']
   ];
   var box = document.getElementById('hero-weather');
   if (!box || !window.fetch) return;
@@ -145,6 +145,9 @@
     btn.querySelector('.hw-wind').textContent = '바람 ' + now.wind.toFixed(1) + ' m/s';
     btn.querySelector('.hw-time').textContent = (d.getUTCHours() % 12 || 12) + ':' + two(d.getUTCMinutes()) + (d.getUTCHours() < 12 ? ' AM' : ' PM');
     box.querySelector('.hw-coord').textContent = coord(now.lat, 'N', 'S') + ' ' + coord(now.lon, 'E', 'W');
+    var mic = box.querySelector('.hw-mic');
+    mic.hidden = !now.mic;
+    mic.querySelector('span').textContent = now.mic || '';
     box.hidden = false;
   }
   function loadWeather() {
@@ -160,7 +163,7 @@
         var c = j.current;
         if (typeof c.wind_speed_10m !== 'number' || typeof c.temperature_2m !== 'number') throw new Error('no data');
         idx = n;
-        now = { name: p[0], en: p[1], lat: p[2], lon: p[3], url: p[4], offset: j.utc_offset_seconds, temp: c.temperature_2m, code: c.weather_code, wind: c.wind_speed_10m };
+        now = { name: p[0], en: p[1], lat: p[2], lon: p[3], url: p[4], mic: p[5], offset: j.utc_offset_seconds, temp: c.temperature_2m, code: c.weather_code, wind: c.wind_speed_10m };
         wind.speed = c.wind_speed_10m;
         wind.dir = -Math.sin(c.wind_direction_10m * Math.PI / 180);   // 풍향은 '불어오는' 쪽
         show();
@@ -205,6 +208,19 @@
   if (narrow.addEventListener) narrow.addEventListener('change', function () { fold(false); });
   btn.addEventListener('click', function () { if (narrow.matches) fold(!box.classList.contains('open')); else loadWeather(); });
   box.querySelector('.hw-next').addEventListener('click', loadWeather);
+
+  /* 좁은 화면: 물결을 옆으로 밀거나 빈 곳을 톡 눌러도 다른 곳으로 (위아래로 밀면 평소처럼 스크롤) */
+  var hero = box.closest('.hero'), from = null, swiped = 0;
+  hero.addEventListener('touchstart', function (e) { from = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null; }, { passive: true });
+  hero.addEventListener('touchend', function (e) {
+    if (!from || !narrow.matches) return;
+    var dx = e.changedTouches[0].clientX - from.x, dy = e.changedTouches[0].clientY - from.y;
+    from = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) { swiped = Date.now(); loadWeather(); }
+  }, { passive: true });
+  hero.addEventListener('click', function (e) {
+    if (narrow.matches && !box.hidden && Date.now() - swiped > 500 && !e.target.closest('a, button, .hero-weather')) loadWeather();
+  });
   setInterval(show, 15000);
   loadWeather();
 })();

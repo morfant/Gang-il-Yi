@@ -61,7 +61,7 @@ Instagram [@sonic.nomads](https://www.instagram.com/sonic.nomads/) [@sung1_kim](
 
 사진: 이강일
 
-실시간 스트림: Locus Sonus Soundmap
+실시간 스트림: [Locus Sonus Vitae](https://locusonus.org/) [Soundmap](https://locusonus.org/soundmap/) (www.locusonus.org)
 
 ---
 
