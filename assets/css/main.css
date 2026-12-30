@@ -274,12 +274,8 @@ img { max-width: 100%; height: auto; display: block; }
 /* ─── responsive ───────────────────────────────────────────────── */
 
 @media (max-width: 600px) {
-  .grid { grid-template-columns: repeat(2, 1fr); gap: 1.2rem 0.9rem; }
+  .grid { grid-template-columns: 1fr; gap: 1.8rem; }   /* 휴대폰은 한 줄에 하나씩 */
   .hero { height: 34vh; }
-}
-
-@media (max-width: 400px) {
-  .grid { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
