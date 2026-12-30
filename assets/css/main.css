@@ -346,6 +346,10 @@ img { max-width: 100%; height: auto; display: block; }
 .admin .dim { color: var(--fg-dim); font-size: 0.9rem; }
 .admin-tabs { display: flex; gap: 0.4rem; border-bottom: 1px solid var(--line); margin-top: 2rem; }
 .admin-tabs button { background: none; border: 0; color: var(--fg-dim); padding: 0.6rem 0.9rem; cursor: pointer; font: inherit; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.admin-tabs a { color: var(--fg-dim); padding: 0.6rem 0.9rem; text-decoration: none; }
+.admin-tabs a:hover { color: var(--accent); }
+.admin-stats-gh { display: none; }          /* 휴대폰(gh-mode)에서는 탭이 숨으므로 위쪽 링크로 대신 */
+.gh-mode .admin-stats-gh { display: block; }
 .admin-tabs button.on { color: var(--fg); border-bottom-color: var(--accent); }
 .admin-tab { display: none; }
 .admin-tab.on { display: block; }
