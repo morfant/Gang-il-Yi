@@ -5,20 +5,20 @@ layout: default
   <div class="hero-inner">
     <h1>이강일 <span class="latin">Gang il Yi</span></h1>
     <div class="hero-weather" id="hero-weather" hidden>
+      <div class="hw-credit">
+        <button type="button" class="hw-cr" aria-expanded="false" aria-controls="hw-credits">credit</button>
+        <div id="hw-credits" hidden>
+          <p class="hw-src">live audio stream: <a href="https://locusonus.org/" target="_blank" rel="noopener">Locus Sonus Vitae</a> <a href="https://locusonus.org/soundmap/" target="_blank" rel="noopener">Soundmap</a></p>
+          <p class="hw-src hw-mic" hidden>mic: <span></span></p>
+          <p class="hw-src">weather info: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+        </div>
+      </div>
       <button type="button" title="next place">
         <span class="hw-name"><b class="hw-place"></b> <i class="hw-en"></i></span>
         <span class="hw-now"><span class="hw-sky"></span><span class="hw-wind"></span></span>
         <span class="hw-now"><span class="hw-coord"></span><span class="hw-time"></span></span>
       </button>
       <div class="hw-acts"><button type="button" class="hw-listen" hidden></button><button type="button" class="hw-next" title="next place" aria-label="next place"></button></div>
-      <div class="hw-credit">
-        <button type="button" class="hw-cr" aria-expanded="false" aria-controls="hw-credits">credit</button>
-        <div id="hw-credits" hidden>
-          <p class="hw-src">소리: <a href="https://locusonus.org/" target="_blank" rel="noopener">Locus Sonus Vitae</a> <a href="https://locusonus.org/soundmap/" target="_blank" rel="noopener">Soundmap</a>에 공개된 실시간 스트림</p>
-          <p class="hw-src hw-mic" hidden>마이크: <span></span></p>
-          <p class="hw-src">날씨: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · 시각화: 이강일</p>
-        </div>
-      </div>
     </div>
   </div>
 </header>

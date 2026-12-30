@@ -113,7 +113,7 @@
   ];
   var box = document.getElementById('hero-weather');
   if (!box || !window.fetch) return;
-  var btn = box.querySelector('button');
+  var btn = box.querySelector('.hw-name').closest('button');
   var now = null, busy = false;
 
   /* 16곳을 섞어 한 바퀴 다 돈 뒤 다시 섞는다. 남은 순서는 다음 방문에도 이어진다 */
