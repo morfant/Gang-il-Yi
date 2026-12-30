@@ -12,31 +12,42 @@
 
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /* 바람: 다른 곳의 지금 날씨(아래 loadWeather)가 채운다. 못 받으면 처음 값(잔잔한 물결) 그대로.
+     speed = m/s, dir = 화면 가로 흐름(-1 왼쪽 … 1 오른쪽: 서풍이면 동쪽=오른쪽으로 흐름) */
+  var wind = { speed: 3, dir: 0 };
+  var redraw = function () {};
+
   var sketch = function (s) {
-    var t = 0;
+    var t = 0, drift = 0;
+    var cur = { speed: 3, dir: 0 };      // 화면에 쓰는 값. wind 로 천천히 따라간다
 
     function drawWaves() {
+      var k = reduceMotion ? 1 : 0.02;
+      cur.speed += (wind.speed - cur.speed) * k;
+      cur.dir += (wind.dir - cur.dir) * k;
+      var sp = Math.min(cur.speed, 16);
       s.clear();
       var w = s.width, h = s.height;
       var lines = 28;
+      var amp = h * (0.12 + sp * 0.075);           // 무풍이면 거의 평평, 3m/s ≈ 원래 물결
       s.noFill();
       for (var i = 0; i < lines; i++) {
         var yBase = (h / (lines + 1)) * (i + 1);
         var alpha = s.map(i, 0, lines - 1, 18, 90);
-        var isAccent = i % 7 === 3;
-        if (isAccent) s.stroke(100, 255, 180, alpha + 40);
-        else s.stroke(232, 232, 234, alpha);
-        s.strokeWeight(isAccent ? 1.2 : 0.7);
+        s.stroke(232, 232, 234, alpha);
+        s.strokeWeight(0.7);
         s.beginShape();
         for (var x = 0; x <= w; x += 6) {
-          var n = s.noise(x * 0.0018, i * 0.15, t);
-          var y = yBase + (n - 0.5) * h * 0.5 * s.sin(t * 0.5 + i * 0.2);
+          var n = s.noise(5000 + x * (0.0014 + sp * 0.00013) - drift, i * 0.15, t);
+          var y = yBase + (n - 0.5) * amp * (0.65 + 0.35 * s.sin(t * 0.5 + i * 0.2));
           s.vertex(x, y);
         }
         s.endShape();
       }
-      t += 0.008;
+      t += 0.002 + sp * 0.0016;
+      drift += cur.dir * sp * 0.0014;
     }
+    redraw = drawWaves;
 
     s.setup = function () {
       var c = s.createCanvas(container.offsetWidth, container.offsetHeight);
@@ -78,4 +89,112 @@
   };
 
   new p5(sketch);
+
+  /* ── 다른 곳의 지금 날씨 ─────────────────────────────────────────
+     〈또 다른 날씨〉에서 들은 곳들. 들어올 때마다 한 곳, 글자를 누르면 다른 곳.
+     곳을 더하거나 빼려면 이 목록만 고치면 된다: [이름, 영어 이름, 위도, 경도, 실시간 소리 주소(MP3, https)] */
+  var PLACES = [
+    ['후지산 기슭 야마나카 호수', 'Lake Yamanaka, Mt. Fuji', 35.4, 138.9, 'https://mp3s.nc.u-tokyo.ac.jp/Fuji_CyberForest.mp3'],
+    ['제주 거로 마을', 'Georo, Jeju', 33.5, 126.6, 'https://locus.creacast.com:9443/jeju_georo.mp3'],
+    ['교토 숲', 'Forest in Kyoto', 35.3, 135.7, 'https://locus.creacast.com:9443/kyoto_cyberforesthydro.mp3'],
+    ['오츠치 오토하마 해변', 'Otohama Beach, Otsuchi', 39.4, 141.9, 'https://mp3s.nc.u-tokyo.ac.jp/OTSUCHI_CyberForest.mp3'],
+    ['나가노 오타노모 숲', 'Otanomo Forest, Nagano', 36.7, 138.5, 'https://mp3s.nc.u-tokyo.ac.jp/OTANOMO_CyberForest.mp3'],
+    ['캘리포니아 재스퍼리지', 'Jasper Ridge, California', 37.4, -122.2, 'https://locus.creacast.com:9443/jasper_ridge_birdcast.mp3'],
+    ['뉴욕주 에이크라', 'Acra, New York', 42.3, -74.1, 'https://locus.creacast.com:9443/acra_wave_farm.mp3'],
+    ['런던 스테이브힐', 'Stave Hill, London', 51.5, 0.0, 'https://locus.creacast.com:9443/london_stave_hill.mp3'],
+    ['암스테르담 운하', 'Canal in Amsterdam', 52.4, 4.9, 'https://locus.creacast.com:9443/amsterdam_hydrophile_1.mp3'],
+    ['오르틀러 빙하', 'Ortler Glacier', 46.5, 10.6, 'https://locus.creacast.com:9443/ortler_end_der_welt_ferner.mp3'],
+    ['넵 재야생화 숲', 'Knepp Wildland, Sussex', 51.0, -0.4, 'https://locus.creacast.com:9443/knepp_air.mp3'],
+    ['발트해 코오스 섬', 'Koos Island, Baltic Sea', 54.2, 13.4, 'https://radio.aporee.org:8443/koosmic'],
+    ['케랄라 코치', 'Kochi, Kerala', 10.1, 76.4, 'https://locus.creacast.com:9443/stream_083.mp3'],
+    ['크레타 하니아의 개울', 'Stream in Chania, Crete', 35.5, 24.1, 'https://locus.creacast.com:9443/chania_stream.mp3'],
+    ['프리울 섬', 'Frioul Islands, Marseille', 43.3, 5.3, 'https://locus.creacast.com:9443/marseille_frioul.mp3'],
+    ['빈 프라터슈테른', 'Praterstern, Vienna', 48.2, 16.4, 'https://locus.creacast.com:9443/flucc_wien.mp3']
+  ];
+  var box = document.getElementById('hero-weather');
+  if (!box || !window.fetch) return;
+  var btn = box.querySelector('button');
+  var now = null, idx = -1, busy = false;
+
+  function pick() {
+    var last = idx;
+    if (last < 0) { try { last = parseInt(localStorage.getItem('gy-place'), 10); } catch (e) {} }
+    var n;
+    do { n = Math.floor(Math.random() * PLACES.length); } while (n === last);
+    try { localStorage.setItem('gy-place', n); } catch (e) {}
+    return n;
+  }
+  function sky(c) {                                  // WMO 날씨 코드
+    if (c === 0) return '맑음';
+    if (c <= 2) return '구름 조금';
+    if (c === 3) return '흐림';
+    if (c === 45 || c === 48) return '안개';
+    if (c >= 51 && c <= 57) return '이슬비';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return '눈';
+    if (c >= 95) return '뇌우';
+    return '비';
+  }
+  function coord(v, p, m) { return Math.abs(v).toFixed(1) + '°' + (v < 0 ? m : p); }
+  function show() {
+    if (!now) return;
+    var d = new Date(Date.now() + now.offset * 1000);   // 그곳의 시각
+    var two = function (x) { return (x < 10 ? '0' : '') + x; };
+    btn.querySelector('.hw-place').textContent = now.name;
+    btn.querySelector('.hw-en').textContent = now.en;
+    btn.querySelector('.hw-sky').textContent = sky(now.code) + ' ' + Math.round(now.temp) + '°C';
+    btn.querySelector('.hw-wind').textContent = '바람 ' + now.wind.toFixed(1) + ' m/s';
+    btn.querySelector('.hw-time').textContent = (d.getUTCHours() % 12 || 12) + ':' + two(d.getUTCMinutes()) + (d.getUTCHours() < 12 ? ' AM' : ' PM');
+    box.querySelector('.hw-coord').textContent = coord(now.lat, 'N', 'S') + ' ' + coord(now.lon, 'E', 'W');
+    box.hidden = false;
+  }
+  function loadWeather() {
+    if (busy) return;
+    busy = true;
+    var n = pick(), p = PLACES[n];
+    var stop = window.AbortController ? new AbortController() : null;      // 10초 안에 답이 없으면 그만
+    var timer = setTimeout(function () { if (stop) stop.abort(); }, 10000);
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p[2] + '&longitude=' + p[3] +
+      '&current=temperature_2m,weather_code,wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=auto', stop ? { signal: stop.signal } : {})
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) {
+        var c = j.current;
+        if (typeof c.wind_speed_10m !== 'number' || typeof c.temperature_2m !== 'number') throw new Error('no data');
+        idx = n;
+        now = { name: p[0], en: p[1], lat: p[2], lon: p[3], url: p[4], offset: j.utc_offset_seconds, temp: c.temperature_2m, code: c.weather_code, wind: c.wind_speed_10m };
+        wind.speed = c.wind_speed_10m;
+        wind.dir = -Math.sin(c.wind_direction_10m * Math.PI / 180);   // 풍향은 '불어오는' 쪽
+        show();
+        if (listening) listen(); else label('off');
+        if (reduceMotion) redraw();
+      })
+      .catch(function () {})                          // 못 받으면 글자 없이 물결만
+      .then(function () { clearTimeout(timer); busy = false; });
+  }
+  /* 소리 듣기 (listen.js). 듣는 중에 다른 곳으로 넘기면 그곳 소리로 이어진다 */
+  var ear = box.querySelector('.hw-listen'), listening = false;
+  function label(st) {
+    ear.dataset.state = st;      // 기호는 CSS 가 그린다. 말은 화면 낭독기와 마우스 설명용
+    ear.title = { off: 'listen', connecting: 'connecting', playing: 'stop', error: 'offline' }[st];
+    ear.setAttribute('aria-label', ear.title);
+  }
+  function listen() {
+    var at = now;
+    window.GYListen.play(now.url, function (st) { if (at === now && listening) label(st); });
+  }
+  if (window.GYListen) {
+    ear.hidden = false;
+    label('off');
+    var hush = function () { if (listening) { listening = false; window.GYListen.stop(); label('off'); } };
+    window.addEventListener('pagehide', hush);           // 다른 페이지로 가면 끈다 (뒤로 돌아와도 꺼진 채)
+    document.addEventListener('click', function (e) { if (e.target.closest('.card')) hush(); });   // 작품을 새 탭으로 열 때도
+    ear.addEventListener('click', function () {
+      listening = !(listening && ear.dataset.state !== 'error');
+      if (listening) listen();
+      else { window.GYListen.stop(); label('off'); }
+    });
+  }
+
+  btn.addEventListener('click', loadWeather);
+  setInterval(show, 15000);
+  loadWeather();
 })();

@@ -1,9 +1,15 @@
+{% comment %} 지금 있는 메뉴 표시: 홈·작품 페이지 = work, 글 페이지 = writing, CV 한/영 = cv {% endcomment %}
+{% assign here = "" %}
+{% if page.url == "/" or page.url contains "/projects/" %}{% assign here = "work" %}
+{% elsif page.url contains "/graph/" %}{% assign here = "graph" %}
+{% elsif page.url contains "/writing/" %}{% assign here = "writing" %}
+{% elsif page.url contains "/cv/" %}{% assign here = "cv" %}{% endif %}
 <nav class="site-nav">
   <a class="brand" href="{{ '/' | relative_url }}">이강일 Gang il Yi</a>
   <div class="nav-links">
-    <a href="{{ '/#work' | relative_url }}">work</a>
-    <a href="{{ '/graph/' | relative_url }}">graph</a>
-    {% if site.writing.size > 0 %}<a href="{{ '/writing/' | relative_url }}">writing</a>{% endif %}
-    <a href="{{ '/cv/' | relative_url }}">cv</a>
+    <a href="{{ '/#work' | relative_url }}"{% if here == "work" %} aria-current="true"{% endif %}>work</a>
+    <a href="{{ '/graph/' | relative_url }}"{% if here == "graph" %} aria-current="true"{% endif %}>graph</a>
+    {% if site.writing.size > 0 %}<a href="{{ '/writing/' | relative_url }}"{% if here == "writing" %} aria-current="true"{% endif %}>writing</a>{% endif %}
+    <a href="{{ '/cv/' | relative_url }}"{% if here == "cv" %} aria-current="true"{% endif %}>cv</a>
   </div>
 </nav>

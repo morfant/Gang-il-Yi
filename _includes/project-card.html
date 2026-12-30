@@ -1,4 +1,7 @@
-<a class="card" href="{{ include.project.url | relative_url }}" data-type="{{ include.project.type }}">
+{% comment %} 본문 사진 앞의 6장 — 마우스를 올리고 있으면 넘겨 보인다 (card-slides.js) {% endcomment %}
+{% assign parts = include.project.content | split: "/img/" %}{% assign slides = "" %}
+{% for x in parts offset: 1 limit: 6 %}{% assign f = x | split: ")" | first | split: '"' | first | split: " " | first | prepend: "/img/" %}{% if f != include.project.cover %}{% assign u = f | relative_url %}{% assign slides = slides | append: u | append: "|" %}{% endif %}{% endfor %}
+<a class="card" href="{{ include.project.url | relative_url }}" data-type="{{ include.project.type }}"{% if slides != "" %} data-slides="{{ slides }}"{% endif %}>
   <div class="card-thumb">
     {% if include.project.cover %}
     <img src="{{ include.project.cover | relative_url }}" alt="{{ include.project.title }}" loading="lazy">
