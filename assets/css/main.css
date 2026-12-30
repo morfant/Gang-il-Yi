@@ -113,6 +113,10 @@ img { max-width: 100%; height: auto; display: block; }
 .hero-weather .hw-listen[data-state="error"] { border-color: var(--line); color: var(--fg-dim); opacity: 0.7; }
 .hero-weather .hw-listen[data-state="error"]::after { content: ""; position: absolute; left: 20%; right: 20%; top: 50%; height: 1px; background: currentColor; transform: rotate(-45deg); }
 @keyframes hw-wait { to { opacity: 0.2; } }
+.hero-weather .hw-credit { display: flex; flex-direction: column-reverse; }   /* 넓은 화면은 위로 펼쳐져 credit 글자가 제자리에 있게 */
+.hero-weather .hw-cr { padding: 0.1rem 0; font-size: 0.74rem; }
+.hero-weather .hw-cr[aria-expanded="true"] { color: var(--fg); }
+@media (hover: hover) { .hero-weather .hw-cr:hover { color: var(--accent); } }
 .hero-weather .hw-src { margin: 0; font-size: 0.74rem; }
 .hero-weather .hw-src a { color: var(--fg); text-decoration: underline; text-underline-offset: 0.2em; }
 .hero-weather .hw-src a:hover { color: var(--accent); }
@@ -121,7 +125,9 @@ img { max-width: 100%; height: auto; display: block; }
   .hero-inner { box-sizing: border-box; height: 100%; flex-flow: column; justify-content: flex-end; align-items: flex-start; padding-top: 0.9rem; padding-bottom: 1.3rem; }
   .hero-weather { order: -1; align-self: flex-end; margin-bottom: auto; font-size: 0.78rem; }
   .hero-weather > button { padding: 0.5rem 0 0.2rem 1.5rem; margin-top: -0.5rem; }
-  .hero-weather:not(.open) .hw-now, .hero-weather:not(.open) .hw-mic { display: none; }
+  .hero-weather .hw-credit { flex-direction: column; }
+  .hero-weather .hw-cr { padding: 0.3rem 0 0.3rem 1.5rem; }
+  .hero-weather:not(.open) .hw-now { display: none; }
   .hero-weather .hw-next { display: block; position: relative; width: 2.4rem; height: 2.4rem; margin: 0; border: 1px solid var(--fg-dim); border-radius: 50%; background: rgba(14, 15, 17, 0.6); color: var(--fg); }
   .hero-weather .hw-next::before { content: ""; position: absolute; inset: 0; margin: auto; width: 0.85rem; height: 0.75rem; background: currentColor; clip-path: polygon(0 0, 78% 45%, 78% 0, 100% 0, 100% 100%, 78% 100%, 78% 55%, 0 100%); }
 }

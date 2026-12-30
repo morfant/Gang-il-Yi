@@ -114,15 +114,25 @@
   var box = document.getElementById('hero-weather');
   if (!box || !window.fetch) return;
   var btn = box.querySelector('button');
-  var now = null, idx = -1, busy = false;
+  var now = null, busy = false;
 
+  /* 16곳을 섞어 한 바퀴 다 돈 뒤 다시 섞는다. 남은 순서는 다음 방문에도 이어진다 */
+  var queue = [], last = -1;
+  try { var saved = JSON.parse(localStorage.getItem('gy-places')); queue = saved.queue; last = saved.last; } catch (e) {}
+  if (!Array.isArray(queue)) queue = [];
+  queue = queue.filter(function (n, i) { return PLACES[n] && queue.indexOf(n) === i; });
   function pick() {
-    var last = idx;
-    if (last < 0) { try { last = parseInt(localStorage.getItem('gy-place'), 10); } catch (e) {} }
-    var n;
-    do { n = Math.floor(Math.random() * PLACES.length); } while (n === last);
-    try { localStorage.setItem('gy-place', n); } catch (e) {}
-    return n;
+    if (!queue.length) {
+      queue = PLACES.map(function (_, i) { return i; });
+      for (var i = queue.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)), t = queue[i]; queue[i] = queue[k]; queue[k] = t; }
+      if (queue[0] === last) queue.push(queue.shift());       // 방금 본 곳이 바로 또 나오지 않게
+    }
+    return queue[0];
+  }
+  function seen(ok) {                                        // 화면에 나온 곳만 본 것으로 친다. 못 받은 곳은 맨 뒤로
+    var n = queue.shift();
+    if (ok) last = n; else queue.push(n);
+    try { localStorage.setItem('gy-places', JSON.stringify({ queue: queue, last: last })); } catch (e) {}
   }
   function sky(c) {                                  // WMO 날씨 코드
     if (c === 0) return '맑음';
@@ -153,7 +163,7 @@
   function loadWeather() {
     if (busy) return;
     busy = true;
-    var n = pick(), p = PLACES[n];
+    var p = PLACES[pick()];
     var stop = window.AbortController ? new AbortController() : null;      // 10초 안에 답이 없으면 그만
     var timer = setTimeout(function () { if (stop) stop.abort(); }, 10000);
     fetch('https://api.open-meteo.com/v1/forecast?latitude=' + p[2] + '&longitude=' + p[3] +
@@ -162,15 +172,15 @@
       .then(function (j) {
         var c = j.current;
         if (typeof c.wind_speed_10m !== 'number' || typeof c.temperature_2m !== 'number') throw new Error('no data');
-        idx = n;
         now = { name: p[0], en: p[1], lat: p[2], lon: p[3], url: p[4], mic: p[5], offset: j.utc_offset_seconds, temp: c.temperature_2m, code: c.weather_code, wind: c.wind_speed_10m };
         wind.speed = c.wind_speed_10m;
         wind.dir = -Math.sin(c.wind_direction_10m * Math.PI / 180);   // 풍향은 '불어오는' 쪽
         show();
+        seen(true);
         if (listening) listen(); else label('off');
         if (reduceMotion) redraw();
       })
-      .catch(function () {})                          // 못 받으면 글자 없이 물결만
+      .catch(function () { seen(false); })            // 못 받으면 글자 없이 물결만
       .then(function () { clearTimeout(timer); busy = false; });
   }
   /* 소리 듣기 (listen.js). 듣는 중에 다른 곳으로 넘기면 그곳 소리로 이어진다 */
@@ -208,6 +218,10 @@
   if (narrow.addEventListener) narrow.addEventListener('change', function () { fold(false); });
   btn.addEventListener('click', function () { if (narrow.matches) fold(!box.classList.contains('open')); else loadWeather(); });
   box.querySelector('.hw-next').addEventListener('click', loadWeather);
+
+  /* credit: 소리·마이크·날씨·시각화 출처를 펼치고 접기 */
+  var cr = box.querySelector('.hw-cr'), credits = document.getElementById('hw-credits');
+  cr.addEventListener('click', function () { credits.hidden = !credits.hidden; cr.setAttribute('aria-expanded', !credits.hidden); });
 
   /* 좁은 화면: 물결을 옆으로 밀거나 빈 곳을 톡 눌러도 다른 곳으로 (위아래로 밀면 평소처럼 스크롤) */
   var hero = box.closest('.hero'), from = null, swiped = 0;
