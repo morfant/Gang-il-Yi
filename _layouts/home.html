@@ -11,12 +11,14 @@ layout: default
 <main class="container">
   {{ content }}
 
+  {% comment %} 순서: 연도 최신순, 같은 해 안에서는 period(YYYY.MM) 최신순. period 없는 작품은 그해 맨 뒤 {% endcomment %}
   {% assign featured = site.projects | where: "featured", true | sort: "year", "first" | reverse %}
+  {% assign featured_by_year = featured | group_by: "year" %}
   {% if featured.size > 0 %}
   <section class="featured" id="work">
     <h2 class="section-label">selected works</h2>
     <div class="grid grid-featured">
-      {% for p in featured %}{% include project-card.html project=p %}{% endfor %}
+      {% for g in featured_by_year %}{% assign items = g.items | sort: "period", "first" | reverse %}{% for p in items %}{% include project-card.html project=p %}{% endfor %}{% endfor %}
     </div>
   </section>
   {% endif %}
@@ -36,7 +38,7 @@ layout: default
     <section class="year-group">
       <h3 class="year-label">{% if g.name == "" %}etc{% else %}{{ g.name }}{% endif %}</h3>
       <div class="grid">
-        {% for p in g.items %}{% include project-card.html project=p %}{% endfor %}
+        {% assign items = g.items | sort: "period", "first" | reverse %}{% for p in items %}{% include project-card.html project=p %}{% endfor %}
       </div>
     </section>
     {% endfor %}
