@@ -98,15 +98,18 @@ img { max-width: 100%; height: auto; display: block; }
 .hero-weather .hw-name { display: block; }
 .hero-weather .hw-place { font-weight: 400; color: var(--fg); }
 .hero-weather .hw-en { font-style: normal; margin-left: 0.3em; }
-.hero-weather button:hover .hw-place { color: var(--accent); }
+@media (hover: hover) { .hero-weather button:hover .hw-place { color: var(--accent); } }
+.hero-weather .hw-acts { display: flex; justify-content: flex-end; gap: 0.5rem; margin: 0.4rem 0; }
+.hero-weather .hw-next { display: none; }
 .hero-weather .hw-now { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 0.9em; }
 /* 소리 버튼: ▶ / ■ 도형만. 연결 중이면 깜박이고, 소리가 끊긴 곳이면 흐리게 줄이 그어진다 */
-.hero-weather .hw-listen { position: relative; width: 2.4rem; height: 2.4rem; margin-top: 0.4rem; margin-bottom: 0.4rem; border: 1px solid var(--fg-dim); border-radius: 50%; background: rgba(14, 15, 17, 0.6); color: var(--fg); }
+.hero-weather .hw-listen { position: relative; width: 2.4rem; height: 2.4rem; margin: 0; border: 1px solid var(--fg-dim); border-radius: 50%; background: rgba(14, 15, 17, 0.6); color: var(--fg); }
 .hero-weather .hw-listen[hidden] { display: none; }
 .hero-weather .hw-listen::before { content: ""; position: absolute; inset: 0; margin: auto; width: 0.8rem; height: 0.8rem; background: currentColor; clip-path: polygon(12% 0, 100% 50%, 12% 100%); }
 .hero-weather .hw-listen[data-state="connecting"]::before, .hero-weather .hw-listen[data-state="playing"]::before { width: 0.7rem; height: 0.7rem; clip-path: none; }
 .hero-weather .hw-listen[data-state="connecting"]::before { animation: hw-wait 1s ease-in-out infinite alternate; }
-.hero-weather .hw-listen:hover, .hero-weather .hw-listen[data-state="playing"] { border-color: var(--accent); color: var(--accent); }
+@media (hover: hover) { .hero-weather .hw-listen:hover { border-color: var(--accent); color: var(--accent); } }
+.hero-weather .hw-listen[data-state="playing"] { border-color: var(--accent); color: var(--accent); }
 .hero-weather .hw-listen[data-state="error"] { border-color: var(--line); color: var(--fg-dim); opacity: 0.7; }
 .hero-weather .hw-listen[data-state="error"]::after { content: ""; position: absolute; left: 20%; right: 20%; top: 50%; height: 1px; background: currentColor; transform: rotate(-45deg); }
 @keyframes hw-wait { to { opacity: 0.2; } }
@@ -116,6 +119,11 @@ img { max-width: 100%; height: auto; display: block; }
 @media (max-width: 700px) {
   .hero-inner { box-sizing: border-box; height: 100%; flex-flow: column; justify-content: flex-end; align-items: flex-start; padding-top: 0.9rem; padding-bottom: 1.3rem; }
   .hero-weather { order: -1; align-self: flex-end; margin-bottom: auto; font-size: 0.78rem; }
+  .hero-weather > button { padding: 0.5rem 0 0.2rem 1.5rem; margin-top: -0.5rem; }
+  .hero-weather:not(.open) .hw-now, .hero-weather:not(.open) .hw-acts, .hero-weather:not(.open) .hw-foot { display: none; }
+  .hero-weather.sounding .hw-place { color: var(--accent); }   /* 접어 두어도 소리가 나는 중임을 알 수 있게 */
+  .hero-weather .hw-next { display: block; position: relative; width: 2.4rem; height: 2.4rem; margin: 0; border: 1px solid var(--fg-dim); border-radius: 50%; background: rgba(14, 15, 17, 0.6); color: var(--fg); }
+  .hero-weather .hw-next::before { content: ""; position: absolute; inset: 0; margin: auto; width: 0.85rem; height: 0.75rem; background: currentColor; clip-path: polygon(0 0, 78% 45%, 78% 0, 100% 0, 100% 100%, 78% 100%, 78% 55%, 0 100%); }
 }
 
 /* ─── project grid ─────────────────────────────────────────────── */
@@ -558,3 +566,8 @@ body.lb-open { overflow: hidden; }
 .admin .writing-render { margin-top: 1.5rem; padding: 1.5rem 1rem; border: 1px solid var(--line); border-radius: 8px; }
 @media (max-width: 640px) { .admin input:not([type=checkbox]):not([type=radio]), .admin select, .admin textarea { font-size: 16px !important; } } /* iOS 확대 방지 */
 .admin .radio-row input[type=radio] { width: auto; flex: none; margin: 0; }
+
+/* 관리 페이지: 글 태그 고르기 */
+.tag-pick { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.4rem 0 1rem; }
+.tag-pick button { padding: 0.15rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--fg-dim); font: inherit; font-size: 0.8rem; cursor: pointer; }
+.tag-pick button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }

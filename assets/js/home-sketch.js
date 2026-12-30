@@ -173,6 +173,7 @@
   /* 소리 듣기 (listen.js). 듣는 중에 다른 곳으로 넘기면 그곳 소리로 이어진다 */
   var ear = box.querySelector('.hw-listen'), listening = false;
   function label(st) {
+    box.classList.toggle('sounding', st === 'playing');
     ear.dataset.state = st;      // 기호는 CSS 가 그린다. 말은 화면 낭독기와 마우스 설명용
     ear.title = { off: 'listen', connecting: 'connecting', playing: 'stop', error: 'offline' }[st];
     ear.setAttribute('aria-label', ear.title);
@@ -194,7 +195,17 @@
     });
   }
 
-  btn.addEventListener('click', loadWeather);
+  /* 좁은 화면: 장소 이름만 보이고, 누르면 나머지가 펼쳐진다. 다른 곳으로는 펼친 안의 ▶| 버튼. 넓은 화면: 누르면 다른 곳으로 */
+  var narrow = window.matchMedia('(max-width: 700px)');
+  function fold(open) {
+    box.classList.toggle('open', open);
+    if (narrow.matches) { btn.setAttribute('aria-expanded', open); btn.title = ''; }
+    else { btn.removeAttribute('aria-expanded'); btn.title = 'next place'; }
+  }
+  fold(false);
+  if (narrow.addEventListener) narrow.addEventListener('change', function () { fold(false); });
+  btn.addEventListener('click', function () { if (narrow.matches) fold(!box.classList.contains('open')); else loadWeather(); });
+  box.querySelector('.hw-next').addEventListener('click', loadWeather);
   setInterval(show, 15000);
   loadWeather();
 })();

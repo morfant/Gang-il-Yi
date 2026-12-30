@@ -6,8 +6,10 @@
   const el = document.getElementById('graph');
   const tip = document.getElementById('graph-tip');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const TYPE_COLOR = { installation: '#64ffb4', performance: '#ffb464', sound: '#64c8ff', workshop: '#e08cff', research: '#ff7a9a', web: '#f5e663' };
+  const TYPE_COLOR = { installation: '#64ffb4', performance: '#ffb464', sound: '#64c8ff', workshop: '#e08cff', research: '#ff7a9a', web: '#f5e663', writing: '#d9d2c5' };
   const TAG_COLOR = '#8a8a94', LINE = '#2a2a30';
+
+  D.works.forEach(w => { w.tags = [...new Set([].concat(w.tags || []))]; });
 
   // ── 노드/링크 구성 ──────────────────────────────────────────────
   const nodes = [], links = [], byId = new Map();
@@ -94,8 +96,8 @@
     linkSel.classed('lit', l => l.source === d || l.target === d).classed('dim', l => !(l.source === d || l.target === d));
   }
   function showTip(d, x, y) {
-    if (d.kind === 'work') tip.innerHTML = `<b>${d.w.title}</b>${d.w.title_en ? ` <span class="en">${d.w.title_en}</span>` : ''}<br><span class="meta">${d.w.year || ''} · ${D.typeLabels[d.type] || d.type}${d.w.tags.length ? ' · ' + d.w.tags.join(', ') : ''}</span>`;
-    else tip.innerHTML = `<b>${d.label}</b><br><span class="meta">${d.deg}개 작업</span>`;
+    if (d.kind === 'work') tip.innerHTML = `<b>${d.w.title}</b>${d.w.title_en ? ` <span class="en">${d.w.title_en}</span>` : ''}<br><span class="meta">${d.w.year || ''} · ${D.typeLabels[d.type] || d.type}${d.w.tags.length ? ' · ' + d.w.tags.join(', ') : ''}${d.w.private ? ' · 비공개(이 컴퓨터에서만)' : ''}</span>`;
+    else tip.innerHTML = `<b>${d.label}</b><br><span class="meta">${d.type === 'writing' ? `글 ${d.deg}편` : `${d.deg}개 작업${[...(neighbors.get(d.id) || [])].some(id => byId.get(id).type === 'writing') ? '·글' : ''}`}</span>`;
     tip.hidden = false; const r = el.getBoundingClientRect();
     tip.style.left = Math.min(x - r.left + 14, r.width - tip.offsetWidth - 8) + 'px'; tip.style.top = (y - r.top + 14) + 'px';
   }

@@ -459,14 +459,18 @@
   };
   const ws = ghMode ? ghStore : fsStore;
   let wediting = null; // { slug, priv, data }
+  const splitTags = t => [...new Set(t.split(/[,，]/).map(x => x.trim()).filter(Boolean))];
   function parseWriting(text) {
     const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/); if (!m) throw new Error('front matter(---)를 찾을 수 없습니다.');
-    const scalars = {}, extra = [];
+    const scalars = {}, extra = []; let tags = [], inTags = false;
     for (const raw of m[1].split(/\r?\n/)) {
       const k = /^\S/.test(raw) && raw.match(/^([\w-]+):\s*(.*)$/);
+      if (inTags && /^\s*- /.test(raw)) { tags.push(unq(raw.replace(/^\s*- /, ''))); continue; }
+      inTags = false;
+      if (k && k[1] === 'tags') { const l = k[2].match(/^\[(.*)\]/); tags = splitTags(l ? l[1] : unq(k[2])).map(unq); inTags = !tags.length; continue; }
       if (k && WKEYS.includes(k[1])) scalars[k[1]] = unq(k[2]); else extra.push(raw);
     }
-    return { scalars, extra, body: m[2].replace(/^\n+/, '') };
+    return { scalars, tags, extra, body: m[2].replace(/^\n+/, '') };
   }
   function serializeWriting(d) {
     const s = d.scalars, fm = [`title: ${q(s.title)}`];
@@ -475,6 +479,7 @@
     if (s.subtitle) fm.push(`subtitle: ${q(s.subtitle)}`);
     if (s.status) fm.push(`status: ${s.status}`);
     if (s.text_style && s.text_style !== 'serif') fm.push(`text_style: ${s.text_style}`);
+    if (d.tags && d.tags.length) fm.push(`tags: [${d.tags.map(q).join(', ')}]`);
     const extra = d.extra.filter(l => l.trim() !== ''); fm.push(...extra);
     return `---\n${fm.join('\n')}\n---\n${d.body.replace(/^\n+/, '').replace(/\s+$/, '')}\n`;
   }
@@ -496,9 +501,18 @@
   }
   updateVisNote();
 
+  // 이미 쓰는 태그를 눌러서 넣고 빼기
+  const tagPick = $('#wtag-pick');
+  function markTags() { const on = splitTags(wf.tags.value); tagPick.querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', on.includes(b.dataset.tag)); }); }
+  tagPick.addEventListener('click', e => {
+    const t = e.target.dataset.tag; if (!t) return;
+    const on = splitTags(wf.tags.value); wf.tags.value = (on.includes(t) ? on.filter(x => x !== t) : [...on, t]).join(', '); markTags();
+  });
+  wf.tags.addEventListener('input', markTags); markTags();
+
   function setWEdit(on) {
     $('#btn-wnew').hidden = !on; wf.slug.readOnly = on;
-    if (!on) { wediting = null; wf.reset(); wf.vis.value = 'private'; wf.date.value = today(); wf.slug.dataset.manual = ''; $('#wedit-status').textContent = ''; $('#writing-status').textContent = ''; $('#writing-preview').hidden = true; $('#writing-render').hidden = true; $('#writing-open').hidden = true; updateVisNote(); }
+    if (!on) { wediting = null; wf.reset(); wf.vis.value = 'private'; wf.date.value = today(); wf.slug.dataset.manual = ''; markTags(); $('#wedit-status').textContent = ''; $('#writing-status').textContent = ''; $('#writing-preview').hidden = true; $('#writing-render').hidden = true; $('#writing-open').hidden = true; updateVisNote(); }
   }
   $('#btn-wnew').addEventListener('click', () => setWEdit(false));
   wf.load.addEventListener('change', async () => {
@@ -514,6 +528,7 @@
       wf.slug.value = slug; wf.slug.dataset.manual = '1';
       wf.vis.value = priv ? 'private' : 'public';
       wf.body.value = d.body;
+      wf.tags.value = d.tags.join(', '); markTags();
       st.textContent = `편집 중: ${wDir(priv)}/${slug}.md` + (d.extra.length ? ` (기타 항목 ${d.extra.length}줄은 그대로 유지)` : ''); st.className = 'ok';
       updateVisNote();
     } catch (err) { st.textContent = '오류: ' + err.message; st.className = 'err'; }
@@ -531,6 +546,7 @@
     const v = n => wf[n].value.trim(), slug = v('slug') || autoBase(), priv = isPriv();
     const d = wediting ? wediting.data : { scalars: {}, extra: [], body: '' };
     for (const k of WKEYS) d.scalars[k] = k === 'text_style' ? wf.text_style.value : v(k);
+    d.tags = splitTags(wf.tags.value);
     if (!d.scalars.date) throw new Error('날짜를 입력하세요.');
     let body = wf.body.value;
     const imgDir = priv ? PRIV + '/img' : 'img', urlBase = priv ? '/' : '/img/'; // 비공개 폴더의 이미지는 Jekyll 이 사이트 루트(/파일명)로 내보냄

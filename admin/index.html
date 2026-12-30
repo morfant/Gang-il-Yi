@@ -58,7 +58,7 @@ noindex: true
   </div>
   <p class="dim">작품 캡션처럼 적습니다. 페이지 제목 아래와 CV 한 줄(〈제목〉, 행사, 장소 — 매체, 역할)에 들어갑니다.</p>
   <label>태그 (쉼표로 구분 — 그래프 뷰에서 연결선이 됩니다)<input name="tags" list="tag-list" placeholder="김지연, 라이브 스트리밍, 자작 하드웨어"></label>
-  <datalist id="tag-list">{% assign alltags = site.projects | map: "tags" | compact | join: "," | split: "," | uniq | sort %}{% for t in alltags %}{% if t != "" %}<option value="{{ t }}">{% endif %}{% endfor %}</datalist>
+  <datalist id="tag-list">{% assign ptags = site.projects | map: "tags" | compact | join: "," | split: "," %}{% assign alltags = site.writing | map: "tags" | compact | join: "," | split: "," | concat: ptags | uniq | sort %}{% for t in alltags %}{% if t != "" %}<option value="{{ t }}">{% endif %}{% endfor %}</datalist>
   <p class="dim">이미 쓰이는 태그: {{ alltags | join: " · " }}</p>
 
   <h2>이미지</h2>
@@ -140,6 +140,8 @@ noindex: true
     <label>글 스타일<select name="text_style"><option value="serif">명조 · 들여쓰기 · 양쪽</option><option value="sans">고딕 · 문단 띄움 · 왼쪽</option><option value="plain">고딕 · 들여쓰기 · 넓게</option></select></label>
     <label>이미지 (저장 시 본문 끝에 삽입)<input type="file" name="images" accept="image/*" multiple></label>
   </div>
+  <label>태그 (쉼표로 구분. 그래프에서 같은 태그의 작업·글과 이어집니다)<input name="tags" placeholder="듣기, 라이브 스트리밍"></label>
+  <p class="tag-pick" id="wtag-pick">{% for t in alltags %}{% if t != "" %}<button type="button" data-tag="{{ t | escape }}">{{ t | escape }}</button>{% endif %}{% endfor %}</p>
   <p class="dim" id="img-note"></p>
   <label>본문 (마크다운. 각주는 <code>[^1]</code>, 소제목은 <code>## </code>. 줄바꿈 한 번도 그대로 줄바꿈됩니다)<textarea name="body" rows="24"></textarea></label>
 
