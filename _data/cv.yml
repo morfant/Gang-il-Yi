@@ -22,6 +22,10 @@ sections:
     title_ko: 공연
     title_en: Performances
     items:
+      - period: "2026.12"
+        ko: "〈또 다른 날씨〉, 노마드 베이스 퍼포먼스 시리즈 《Cycle 30 – 006》, 노마드 베이스, 서울"
+        en: "<i>Another Weather</i>, Nomad Base performance series “Cycle 30 – 006”, Nomad Base, Seoul"
+        url: /projects/another-weather/
       - period: "2019.08"
         ko: "《제천국제음악영화제: 음악 들려주는 영화관》 — 다큐멘터리 〈투명한 음악〉 쇼케이스 공연 (w/ 김지연), 제천문화회관"
         en: "Jecheon International Music & Film Festival — showcase performance for the documentary <i>Transparent Music</i> (with Ji-yeon Kim), Jecheon Culture Center"
