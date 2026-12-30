@@ -25,5 +25,9 @@
   {% include nav.html %}
   {{ content }}
   {% include footer.html %}
+  {% unless page.noindex %}
+  <!-- 방문 집계(GoatCounter). 로컬 미리보기(127.0.0.1)는 count.js 가 스스로 세지 않는다 -->
+  <script data-goatcounter="https://gangilyi.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+  {% endunless %}
 </body>
 </html>
