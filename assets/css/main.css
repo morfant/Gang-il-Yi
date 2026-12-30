@@ -111,7 +111,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 
 /* featured (selected works) — 큰 카드 */
-.grid-featured { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 2rem 1.5rem; }
+.grid-featured { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 2rem 1.5rem; margin-top: 2.75rem; }
 .grid-featured .card-meta h3 { font-size: 1.15rem; }
 
 /* 타입 필터 바 */

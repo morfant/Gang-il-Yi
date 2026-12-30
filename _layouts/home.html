@@ -15,8 +15,7 @@ layout: default
   {% assign featured = site.projects | where: "featured", true | sort: "year", "first" | reverse %}
   {% assign featured_by_year = featured | group_by: "year" %}
   {% if featured.size > 0 %}
-  <section class="featured" id="work">
-    <h2 class="section-label">selected works</h2>
+  <section class="featured" id="work" aria-label="selected works">
     <div class="grid grid-featured">
       {% for g in featured_by_year %}{% assign items = g.items | sort: "period", "first" | reverse %}{% for p in items %}{% include project-card.html project=p %}{% endfor %}{% endfor %}
     </div>
