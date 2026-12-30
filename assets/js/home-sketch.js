@@ -21,14 +21,41 @@
     var t = 0, drift = 0;
     var cur = { speed: 3, dir: 0 };      // 화면에 쓰는 값. wind 로 천천히 따라간다
 
+    /* 소리에 떨림 (소리를 듣는 동안만): 선마다 맡은 음역이 있다 — 아래 선은 낮은 소리, 위 선은 높은 소리.
+       새 소리가 나면 한쪽 끝에서 잔떨림이 생겨 바람 방향으로 흘러가며 사라진다. 크고 느린 물결은 그대로 바람의 몫 */
+    var LINES = 28, KEEP = 150;                       // 떨림을 기억하는 길이(그림 장수, 약 5초)
+    var TREM = 5, FLOW = 8;                           // 떨림의 최대 높이(px), 흘러가는 속도(px/장)
+    var trail = [], head = 0, quiet = KEEP;           // trail[선][지난 장] = 떨림 세기, quiet = 떨림이 없던 장수
+    for (var l = 0; l < LINES; l++) trail.push(new Float32Array(KEEP));
+    function hear() {
+      var e = !reduceMotion && window.GYListen ? window.GYListen.stir(LINES) : null, any = false;
+      head = (head + 1) % KEEP;
+      for (var i = 0; i < LINES; i++) {
+        var v = e ? e[LINES - 1 - i] : 0, before = trail[i][(head + KEEP - 1) % KEEP];
+        trail[i][head] = v > before ? before + (v - before) * 0.6 : before * 0.86;
+        if (trail[i][head] > 0.02) any = true;
+      }
+      quiet = any ? 0 : Math.min(KEEP, quiet + 1);
+    }
+    function tremble(i, x, w) {
+      var from = cur.dir >= 0 ? x : w - x, ago = from / FLOW;
+      if (ago >= KEEP - 2) return 0;
+      var a = Math.floor(ago), f = ago - a, tr = trail[i];
+      var v = tr[(head - a + KEEP) % KEEP] * (1 - f) + tr[(head - a - 1 + KEEP) % KEEP] * f;
+      if (v < 0.01) return 0;
+      var wave = 16 + i * 1.1;                        // 높은 소리일수록 촘촘하게
+      return v * TREM * Math.exp(-ago / 55) * Math.sin((from - FLOW * 0.8 * s.frameCount) * 2 * Math.PI / wave);
+    }
+
     function drawWaves() {
+      hear();
       var k = reduceMotion ? 1 : 0.02;
       cur.speed += (wind.speed - cur.speed) * k;
       cur.dir += (wind.dir - cur.dir) * k;
       var sp = Math.min(cur.speed, 16);
       s.clear();
       var w = s.width, h = s.height;
-      var lines = 28;
+      var lines = LINES, shaking = quiet < KEEP;
       var amp = h * (0.12 + sp * 0.075);           // 무풍이면 거의 평평, 3m/s ≈ 원래 물결
       s.noFill();
       for (var i = 0; i < lines; i++) {
@@ -37,10 +64,15 @@
         s.stroke(232, 232, 234, alpha);
         s.strokeWeight(0.7);
         s.beginShape();
-        for (var x = 0; x <= w; x += 6) {
+        var py = 0;
+        for (var x = 0; x <= w + 5; x += 6) {
           var n = s.noise(5000 + x * (0.0014 + sp * 0.00013) - drift, i * 0.15, t);
           var y = yBase + (n - 0.5) * amp * (0.65 + 0.35 * s.sin(t * 0.5 + i * 0.2));
-          s.vertex(x, y);
+          if (shaking) {
+            if (x) s.vertex(x - 3, (py + y) / 2 + tremble(i, x - 3, w));
+            s.vertex(x, y + tremble(i, x, w));
+            py = y;
+          } else s.vertex(x, y);
         }
         s.endShape();
       }
