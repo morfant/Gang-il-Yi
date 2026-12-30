@@ -554,7 +554,8 @@ body.lb-open { overflow: hidden; }
 
 /* 비공개 글 배지 (로컬 미리보기에서만 나타남 — 비공개 글은 배포되지 않음) */
 .badge-private { display: inline-block; padding: 0 0.45em; border: 1px solid #e0a040; color: #e0a040; border-radius: 3px; font-size: 0.72rem; font-weight: 500; letter-spacing: 0; vertical-align: middle; }
-.text-head .meta .badge-private { font-size: 0.78rem; }
+.text-head .meta .badge-private { margin-left: 0.8em; font-size: 0.78rem; }
+.text-head .meta .badge-private::before { content: none; }
 .badge-public { border-color: var(--accent); color: var(--accent); }
 .admin .vis-state { margin: 1.2rem 0 0; }
 
