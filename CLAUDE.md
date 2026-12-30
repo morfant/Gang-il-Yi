@@ -6,6 +6,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 The personal portfolio site of 이강일 (Gang il Yi), a sound artist — served by GitHub Pages at https://gangilyi.xyz (custom domain via `CNAME`, do not touch). Theme-less Jekyll with hand-written layouts; GitHub Pages builds and deploys automatically on push to `master`.
 
+## Before you start: pull first
+
+The artist also writes from a phone or browser through GitHub mode in `/admin/`, which commits straight to the two GitHub repos, so this checkout can be behind. At the start of any task that changes files (and again right before committing):
+
+```sh
+git status --short && git pull --ff-only                                      # the site
+git -C _writing/private status --short && git -C _writing/private pull --ff-only   # private texts (separate repo)
+```
+
+If there are uncommitted changes, they are usually the artist's own edits saved from the admin form: look at them, keep them, and mention them. Never discard them to make a pull succeed. If the pull cannot fast-forward, stop and sort it out before editing. The artist mostly asks Claude to make changes; the two admin modes (local folder / GitHub) were deliberately left separate (2026-12-30).
+
 ## Commands
 
 Local preview requires Homebrew Ruby 3.4 (matches the GitHub Pages build via the `github-pages` gem):
